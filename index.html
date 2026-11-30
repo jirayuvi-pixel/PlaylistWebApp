@@ -417,7 +417,7 @@ button.primary{color:var(--on-tab,#fff)}
 </head>
 <body>
 <header class="top"><div class="cells" aria-hidden="true"></div><div class="in">
-  <span class="brand">PLAN.<b>B</b> Playlist</span><span class="ep">EP.2 · v2.28</span>
+  <span class="brand">PLAN.<b>B</b> Playlist</span><span class="ep">EP.2 · v2.29</span>
   <span class="sub" id="appSub">จัดรายการสื่อออนไลน์</span>
   <nav class="apptabs" id="appTabs"><button data-app="A" class="on"><i class="dot"></i>A · จัดรายการ</button><button data-app="B"><i class="dot"></i>B · สร้างโฟลเดอร์</button><button data-app="C"><i class="dot"></i>C · เติมคะแนน</button><button data-app="D"><i class="dot"></i>D · คะแนนฟรี</button></nav>
   <button type="button" class="npbtn" id="npBtn" title="ดูว่าเวอร์ชันนี้อัพเดทอะไรใหม่">📝 NotePatch <span class="npv" id="npVer"></span></button>
@@ -626,6 +626,8 @@ const FAMILIES = [
   { id: 'dusit', test: /DUSIT/i, file: /./, sheet: /Dusit/i },
   // v1.81 Prudential Sathorn (แท็บ PrudentialSathorn ในไฟล์ Show DC) — ดูหมายเหตุ "ออนเฉพาะ … / ยกเว้น …" ว่าจอนี้อยู่ในรายชื่อไหม
   { id: 'prudential', test: /PRUDENTIAL|SATHORN|สาทร|สาธร/i, file: /./, sheet: /Prudential/i, here: /prudential|สาทร|สาธร/i },
+  // v2.29 Bravo BKK (ใบเช็คแท็บ Bravo_BKK) ← แท็บ ShowDC ในไฟล์ Show DC · หมายเหตุใช้ตัวย่อ SDC / ShowDC
+  { id: 'showdc', test: /BRAVO|SHOW\s*_?\s*DC/i, file: /./, sheet: /^\s*Show\s*_?\s*DC\s*$/i, here: /SDC|SHOW\s*_?\s*DC/i },
 ];
 
 function pad2(c) { let s = String(c).trim(); const m = /(\d{1,3})$/.exec(s); if (/^(BKJ|METRO)/i.test(s) && m) s = String(+m[1]); return /^\d$/.test(s) ? '0' + s : s; }   // "BKJ1_12" → "12"
@@ -861,6 +863,7 @@ function codeLike(v) {
   if (/^(BKJ\s*\d?|METRO)\s*[_\-]?\s*\d{1,3}$/i.test(s)) return s;   // ใบเช็คกลุ่ม 5: "BKJ1_12" "BKJ2_37" "METRO_13"
   if (/^LA\s*_?\s*PLAN\s*_?\s*B(\s*_?\s*\S.{0,20})?$/i.test(s)) return s;   // จอ LA PlanB มุมใกล้ / มุมไกล / 1 / 2
   if (/^(PRUDENTIAL|SATHORN)(\s*_?\s*\S.{0,30})?$/i.test(s)) return s;   // v1.81 จอ Prudential Sathorn
+  if (/^SHOW\s*_?\s*DC(\s*_?\s*[A-Z])?$/i.test(s)) return s;   // v2.29 จอ Bravo BKK "Show DC A / B / C" (แท็บ Bravo_BKK)
   if (/^THE\s*PRIME\s*9$/i.test(s)) return s;   // v2.11 จอ The Prime 9 (PR9 · EkamaiExpressway) แท็บ PBTV_80Blue
   if (/^DUSIT(\s*_?\s*\S.{0,24})?$/i.test(s) && !/PARK\s*$/i.test(s)) return s;   // v1.78 จอ Dusit Central Park (ใบเช็คกลุ่ม 5: "Dusit Central")
   return null;
@@ -1095,16 +1098,20 @@ function makeFilter(excludes) {
 const SPECIFIC = /^([A-Z]+\d*-\d+)\s*_/i;
 function tokens(s) { return String(s || '').toUpperCase().split(/[\s,;\/]+/).map(x => x.replace(/[^\w\-]/g, '')).filter(Boolean); }
 // หมายเหตุ: "ออนเฉพาะ A / B / C" → ใส่เฉพาะเมื่อมีจอนี้ในรายชื่อ · "ทุกจอยกเว้น A , B" → ไม่ใส่ถ้ามีจอนี้
-function noteAllows(note, here) {
-  const i = note.lastIndexOf('เฉพาะ'); if (i >= 0) return here.test(note.slice(i + 5));
-  const j = note.indexOf('ยกเว้น'); if (j >= 0) return !here.test(note.slice(j + 6));
+// v2.29 "ออนเฉพาะ จอShowDC/ AOT / Base 15 วินาที จออื่นออน Benz_..._30s" → จอในรายชื่อออนเรื่องนี้ · จออื่นออนเรื่องที่ระบุหลัง "จออื่น" แทน
+function noteAllows(note, here, name) {
+  const alt = /จออื่น\s*ๆ?\s*(?:ออน|ใช้|เป็น)?\s*([A-Za-z0-9][\w\-.]*)/.exec(note);
+  const body = alt ? note.slice(0, alt.index) : note;
+  const i = body.lastIndexOf('เฉพาะ');
+  if (i >= 0) { const inList = here.test(body.slice(i + 5)); return alt && name && alt[1].toLowerCase() === String(name).trim().toLowerCase() ? !inList : inList; }
+  const j = body.indexOf('ยกเว้น'); if (j >= 0) return !here.test(body.slice(j + 6));
   return true;
 }
 function resolveTable(src, screen, fam) {
   const out = [];
   for (const it of src.items) {
     if (it.traffic || it.status === 'ถอด') continue;
-    if (fam && fam.here && it.note && !noteAllows(it.note, fam.here)) continue;
+    if (fam && fam.here && it.note && !noteAllows(it.note, fam.here, it.name)) continue;
     const sp = SPECIFIC.exec(it.type);
     if (sp) { if (!screen || norm(sp[1]) !== norm(screen)) continue; }
     if (screen) {
@@ -3515,8 +3522,9 @@ window.__freeDbg = { F, ckBlocks, packOfSheet, planWrites };
 
 
 // ===== v1.89 NotePatch (มุมขวาบน + เด้งตอนเปิดเว็บ) =====
-const APP_VER = '2.28';
+const APP_VER = '2.29';
 const PATCH_NOTES = [
+  { v: '2.29', tab: 'A', items: ['เพิ่มแท็บ Bravo_BKK (ใบคุณเอฟ): ใช้รายการจากแท็บ ShowDC ในไฟล์ Show DC อัตโนมัติ', 'อ่านหมายเหตุ SDC / ShowDC: "เฉพาะ SDC" / "ออนเฉพาะ จอ…SDC…" = ใส่ · "ยกเว้น SDC / TWT" / "เฉพาะ TWT" / "ออนเฉพาะ EXT" = ไม่ใส่', 'หมายเหตุแบบ "ออนเฉพาะ จอShowDC/ AOT / Base 15 วินาที จออื่นออน Benz_..._30s" → Bravo ใส่ตัว 15s เท่านั้น ไม่ใส่ตัว 30s'] },
   { v: '2.28', tab: 'B/C', items: ['จอที่ย้ายแท็บ (เช่น DGT204-A: 40Red วันที่ 1–15 → Spare วันที่ 16–30): หน้า B สร้างโฟลเดอร์สินค้าจากทั้ง 2 แท็บ (รอบ 1–15 ในโฟลเดอร์ "1-15" + รอบ 16–30 ในโฟลเดอร์จอ) · หน้า C เติมคะแนนได้ทั้ง 2 แท็บ'] },
   { v: '2.27', tab: 'A', items: ['ลบสีที่จำไว้ได้: เอาเมาส์ไปวางที่วงกลมสี แล้วกด × สีแดง (หรือคลิกขวาที่วงกลม)'] },
   { v: '2.26', tab: 'A', items: ['สีแถบวันที่: จำ 3 สีล่าสุดที่เลือกเอง (วงกลมสีข้างกล่องสี) กดเพื่อสลับสีได้ทันที — สะดวกเวลาทำใบเช็คของคนอื่นที่ใช้สีต่างกัน'] },
