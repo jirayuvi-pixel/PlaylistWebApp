@@ -107,8 +107,11 @@ button.refresh{padding:4px 12px;font-size:13px;font-weight:500}
 .bandcfg{font-size:13px;display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap}
 .bandcfg input[type=color]{width:34px;height:24px;padding:0 2px;border:1px solid var(--line,#ccc);border-radius:6px;background:none;cursor:pointer}
 .bandcfg .bandrec{display:inline-flex;gap:4px;align-items:center}
-.bandcfg .bandrec button{width:22px;height:22px;border-radius:50%;border:2px solid var(--surface,#fff);box-shadow:0 0 0 1px var(--line,#ccc);padding:0;cursor:pointer}
-.bandcfg .bandrec button.on{box-shadow:0 0 0 2px var(--ink,#14203a)}
+.bandcfg .bandrec .bw{position:relative;display:inline-flex}
+.bandcfg .bandrec button.pick{width:22px;height:22px;border-radius:50%;border:2px solid var(--surface,#fff);box-shadow:0 0 0 1px var(--line,#ccc);padding:0;cursor:pointer}
+.bandcfg .bandrec button.pick.on{box-shadow:0 0 0 2px var(--ink,#14203a)}
+.bandcfg .bandrec button.del{position:absolute;top:-7px;right:-7px;width:15px;height:15px;border-radius:50%;border:0;padding:0;background:var(--bad,#b42318);color:#fff;font:700 11px/15px Tahoma,sans-serif;cursor:pointer;display:none}
+.bandcfg .bandrec .bw:hover button.del,.bandcfg .bandrec button.del:focus{display:block}
 .bandcfg .sw{display:inline-block;padding:1px 8px;border-radius:4px;color:#fff;font-weight:700;font-family:Tahoma,sans-serif;font-size:12px}
 button.link{border:0;background:none;color:var(--accent);padding:2px 4px;font-weight:500;text-decoration:underline;cursor:pointer}
 .bar input[type=date]{font:13px var(--f-mono);padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
@@ -414,7 +417,7 @@ button.primary{color:var(--on-tab,#fff)}
 </head>
 <body>
 <header class="top"><div class="cells" aria-hidden="true"></div><div class="in">
-  <span class="brand">PLAN.<b>B</b> Playlist</span><span class="ep">EP.2 · v2.26</span>
+  <span class="brand">PLAN.<b>B</b> Playlist</span><span class="ep">EP.2 · v2.27</span>
   <span class="sub" id="appSub">จัดรายการสื่อออนไลน์</span>
   <nav class="apptabs" id="appTabs"><button data-app="A" class="on"><i class="dot"></i>A · จัดรายการ</button><button data-app="B"><i class="dot"></i>B · สร้างโฟลเดอร์</button><button data-app="C"><i class="dot"></i>C · เติมคะแนน</button><button data-app="D"><i class="dot"></i>D · คะแนนฟรี</button></nav>
   <button type="button" class="npbtn" id="npBtn" title="ดูว่าเวอร์ชันนี้อัพเดทอะไรใหม่">📝 NotePatch <span class="npv" id="npVer"></span></button>
@@ -1874,8 +1877,10 @@ function bandRemember(c) {   // v2.26 จำ 3 สีล่าสุดที่
 function bandUI() {
   const [a, b] = bandColors();
   { const box = $('bandRecent'); if (box) { const rc = bandRecent();
-      box.innerHTML = rc.map(c => `<button type="button" data-c="${c}" class="${c.toUpperCase() === b ? 'on' : ''}" style="background:#${c}" title="#${c} — กดเพื่อใช้สีนี้"></button>`).join('');
-      box.querySelectorAll('button').forEach(bt => bt.onclick = () => bandSave([BAND_DEF[0], bt.dataset.c.toUpperCase()])); } }
+      box.innerHTML = rc.map(c => `<span class="bw"><button type="button" class="pick ${c.toUpperCase() === b ? 'on' : ''}" data-c="${c}" style="background:#${c}" title="#${c} — กดเพื่อใช้สีนี้ · คลิกขวาเพื่อลบ"></button><button type="button" class="del" data-c="${c}" title="ลบสีนี้" aria-label="ลบสี #${c}">×</button></span>`).join('');
+      const del = c => { try { localStorage.setItem('ep2-band-recent', JSON.stringify(bandRecent().filter(x => x.toUpperCase() !== c.toUpperCase()))); } catch (e) { } bandUI(); };   // v2.27 ลบสี
+      box.querySelectorAll('button.pick').forEach(bt => { bt.onclick = () => bandSave([BAND_DEF[0], bt.dataset.c.toUpperCase()]); bt.oncontextmenu = ev => { ev.preventDefault(); del(bt.dataset.c); }; });
+      box.querySelectorAll('button.del').forEach(bt => bt.onclick = ev => { ev.stopPropagation(); del(bt.dataset.c); }); } }
   $('bandC2').value = '#' + b; $('bandSw2').style.background = '#' + b;
   $('bandReset').hidden = b === BAND_DEF[1];
 }
@@ -3510,8 +3515,9 @@ window.__freeDbg = { F, ckBlocks, packOfSheet, planWrites };
 
 
 // ===== v1.89 NotePatch (มุมขวาบน + เด้งตอนเปิดเว็บ) =====
-const APP_VER = '2.26';
+const APP_VER = '2.27';
 const PATCH_NOTES = [
+  { v: '2.27', tab: 'A', items: ['ลบสีที่จำไว้ได้: เอาเมาส์ไปวางที่วงกลมสี แล้วกด × สีแดง (หรือคลิกขวาที่วงกลม)'] },
   { v: '2.26', tab: 'A', items: ['สีแถบวันที่: จำ 3 สีล่าสุดที่เลือกเอง (วงกลมสีข้างกล่องสี) กดเพื่อสลับสีได้ทันที — สะดวกเวลาทำใบเช็คของคนอื่นที่ใช้สีต่างกัน'] },
   { v: '2.25', tab: 'B/C', items: ['แก้: จอที่ช่อง "จำนวนสินค้า" หัวคอลัมน์ว่าง (เช่นใบคุณเบนซ์ 80Blue DGT092 / DGT235 / The Prime 9 และ 80Red DGT189) ไม่ถูกสร้างโฟลเดอร์ / ไม่ถูกเติมคะแนน → ใช้แถว "จำนวนสินค้า(None)" แทน', 'จอ The Prime 9: ชื่อโฟลเดอร์ตามหน้า Analysis เช่น "The Prime 9 (80B) (PR9)"'] },
   { v: '2.24', tab: 'B/C', items: ['อ่านแท็บ Signature Max ที่ช่องรหัสจอเป็นชื่อจุด (เช่น "Sathorn Saint Louise" ในใบคุณเอกพล) → สร้างโฟลเดอร์ Pic @ Signature Max / Pic @ Sathorn Saint Louise และโฟลเดอร์สินค้าข้างใน · หน้า C เติมคะแนนจอนี้ได้'] },
