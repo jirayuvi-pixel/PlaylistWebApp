@@ -106,6 +106,9 @@ button.refresh{padding:4px 12px;font-size:13px;font-weight:500}
 .warnlist .wi{background:var(--bad-bg,#fde7e5);border-radius:8px;padding:10px 12px;font-size:14px;line-height:1.6}
 .bandcfg{font-size:13px;display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap}
 .bandcfg input[type=color]{width:34px;height:24px;padding:0 2px;border:1px solid var(--line,#ccc);border-radius:6px;background:none;cursor:pointer}
+.bandcfg .bandrec{display:inline-flex;gap:4px;align-items:center}
+.bandcfg .bandrec button{width:22px;height:22px;border-radius:50%;border:2px solid var(--surface,#fff);box-shadow:0 0 0 1px var(--line,#ccc);padding:0;cursor:pointer}
+.bandcfg .bandrec button.on{box-shadow:0 0 0 2px var(--ink,#14203a)}
 .bandcfg .sw{display:inline-block;padding:1px 8px;border-radius:4px;color:#fff;font-weight:700;font-family:Tahoma,sans-serif;font-size:12px}
 button.link{border:0;background:none;color:var(--accent);padding:2px 4px;font-weight:500;text-decoration:underline;cursor:pointer}
 .bar input[type=date]{font:13px var(--f-mono);padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
@@ -411,7 +414,7 @@ button.primary{color:var(--on-tab,#fff)}
 </head>
 <body>
 <header class="top"><div class="cells" aria-hidden="true"></div><div class="in">
-  <span class="brand">PLAN.<b>B</b> Playlist</span><span class="ep">EP.2 · v2.25</span>
+  <span class="brand">PLAN.<b>B</b> Playlist</span><span class="ep">EP.2 · v2.26</span>
   <span class="sub" id="appSub">จัดรายการสื่อออนไลน์</span>
   <nav class="apptabs" id="appTabs"><button data-app="A" class="on"><i class="dot"></i>A · จัดรายการ</button><button data-app="B"><i class="dot"></i>B · สร้างโฟลเดอร์</button><button data-app="C"><i class="dot"></i>C · เติมคะแนน</button><button data-app="D"><i class="dot"></i>D · คะแนนฟรี</button></nav>
   <button type="button" class="npbtn" id="npBtn" title="ดูว่าเวอร์ชันนี้อัพเดทอะไรใหม่">📝 NotePatch <span class="npv" id="npVer"></span></button>
@@ -487,6 +490,7 @@ button.primary{color:var(--on-tab,#fff)}
         <input type="date" id="inDate" hidden aria-label="วันที่ที่จะรัน"></span>
       <span class="bandcfg" title="สีพื้นของแถบวันที่ 16–สิ้นเดือน ที่ใส่ลงใบเช็ค (จำไว้ในเครื่องนี้ · ใช้กับแถบวันที่ที่ใส่ใหม่) · วันที่ 1–15 เป็นสีฟ้าเหมือนเดิม">🎨 สีแถบวันที่
         <span class="sw" id="bandSw2">16–สิ้นเดือน</span><input type="color" id="bandC2" aria-label="สีแถบวันที่ 16-สิ้นเดือน">
+        <span id="bandRecent" class="bandrec" title="สีที่เคยใช้ (จำไว้ในเครื่องนี้ 3 สีล่าสุด) — กดเพื่อใช้สีนั้น"></span>
         <button type="button" class="link" id="bandReset">ค่าเดิม</button></span>
       <span class="dest" id="destBox" title="ตั้งครั้งเดียว ครั้งหน้าเปิดโปรแกรมจะจำไว้ให้">📁 บันทึกไปที่ <b id="destName">— ดาวน์โหลดปกติ —</b>
         <button type="button" class="link" id="btnDest">เลือกโฟลเดอร์…</button><button type="button" class="link" id="btnDestClear" hidden>ยกเลิก</button></span>
@@ -1862,8 +1866,16 @@ function bandSeen() {             // สีที่เคยใช้ทำแ�
   let v = []; try { v = JSON.parse(localStorage.getItem('ep2-band-seen') || '[]'); } catch (e) { }
   return [...new Set([...BAND_DEF, ...bandColors(), ...(Array.isArray(v) ? v : [])])].filter(c => /^[0-9A-F]{6}$/i.test(c));
 }
+function bandRecent() { try { const v = JSON.parse(localStorage.getItem('ep2-band-recent') || '[]'); return Array.isArray(v) ? v.filter(c => /^[0-9A-F]{6}$/i.test(c)).slice(0, 3) : []; } catch (e) { return []; } }
+function bandRemember(c) {   // v2.26 จำ 3 สีล่าสุดที่เลือกเอง (ไม่นับสีม่วงค่าเดิม)
+  c = String(c).toUpperCase(); if (!/^[0-9A-F]{6}$/.test(c) || c === BAND_DEF[1]) return;
+  try { localStorage.setItem('ep2-band-recent', JSON.stringify([c, ...bandRecent().filter(x => x.toUpperCase() !== c)].slice(0, 3))); } catch (e) { }
+}
 function bandUI() {
   const [a, b] = bandColors();
+  { const box = $('bandRecent'); if (box) { const rc = bandRecent();
+      box.innerHTML = rc.map(c => `<button type="button" data-c="${c}" class="${c.toUpperCase() === b ? 'on' : ''}" style="background:#${c}" title="#${c} — กดเพื่อใช้สีนี้"></button>`).join('');
+      box.querySelectorAll('button').forEach(bt => bt.onclick = () => bandSave([BAND_DEF[0], bt.dataset.c.toUpperCase()])); } }
   $('bandC2').value = '#' + b; $('bandSw2').style.background = '#' + b;
   $('bandReset').hidden = b === BAND_DEF[1];
 }
@@ -1878,6 +1890,7 @@ setTimeout(() => {
   if (!$('bandC2')) return;
   const on = () => bandSave([BAND_DEF[0], $('bandC2').value.replace('#', '').toUpperCase()]);
   $('bandC2').addEventListener('input', on);
+  $('bandC2').addEventListener('change', () => { bandRemember($('bandC2').value.replace('#', '')); bandUI(); });   // ปิดตัวเลือกสี = จำสีนี้
   $('bandReset').addEventListener('click', () => bandSave(BAND_DEF.slice()));
   bandUI();
 }, 0);
@@ -3497,8 +3510,9 @@ window.__freeDbg = { F, ckBlocks, packOfSheet, planWrites };
 
 
 // ===== v1.89 NotePatch (มุมขวาบน + เด้งตอนเปิดเว็บ) =====
-const APP_VER = '2.25';
+const APP_VER = '2.26';
 const PATCH_NOTES = [
+  { v: '2.26', tab: 'A', items: ['สีแถบวันที่: จำ 3 สีล่าสุดที่เลือกเอง (วงกลมสีข้างกล่องสี) กดเพื่อสลับสีได้ทันที — สะดวกเวลาทำใบเช็คของคนอื่นที่ใช้สีต่างกัน'] },
   { v: '2.25', tab: 'B/C', items: ['แก้: จอที่ช่อง "จำนวนสินค้า" หัวคอลัมน์ว่าง (เช่นใบคุณเบนซ์ 80Blue DGT092 / DGT235 / The Prime 9 และ 80Red DGT189) ไม่ถูกสร้างโฟลเดอร์ / ไม่ถูกเติมคะแนน → ใช้แถว "จำนวนสินค้า(None)" แทน', 'จอ The Prime 9: ชื่อโฟลเดอร์ตามหน้า Analysis เช่น "The Prime 9 (80B) (PR9)"'] },
   { v: '2.24', tab: 'B/C', items: ['อ่านแท็บ Signature Max ที่ช่องรหัสจอเป็นชื่อจุด (เช่น "Sathorn Saint Louise" ในใบคุณเอกพล) → สร้างโฟลเดอร์ Pic @ Signature Max / Pic @ Sathorn Saint Louise และโฟลเดอร์สินค้าข้างใน · หน้า C เติมคะแนนจอนี้ได้'] },
   { v: '2.23', tab: 'C/D', items: ['หน้าต่างเติมคะแนนเรียบร้อย: กดที่ชื่อจอ → ดูรายการที่เติม (คะแนน · ชื่อหนัง · แถว) กดซ้ำเพื่อปิด'] },
