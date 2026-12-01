@@ -417,7 +417,7 @@ button.primary{color:var(--on-tab,#fff)}
 </head>
 <body>
 <header class="top"><div class="cells" aria-hidden="true"></div><div class="in">
-  <span class="brand">PLAN.<b>B</b> Playlist</span><span class="ep">EP.2 · v2.29</span>
+  <span class="brand">PLAN.<b>B</b> Playlist</span><span class="ep">EP.2 · v2.30</span>
   <span class="sub" id="appSub">จัดรายการสื่อออนไลน์</span>
   <nav class="apptabs" id="appTabs"><button data-app="A" class="on"><i class="dot"></i>A · จัดรายการ</button><button data-app="B"><i class="dot"></i>B · สร้างโฟลเดอร์</button><button data-app="C"><i class="dot"></i>C · เติมคะแนน</button><button data-app="D"><i class="dot"></i>D · คะแนนฟรี</button></nav>
   <button type="button" class="npbtn" id="npBtn" title="ดูว่าเวอร์ชันนี้อัพเดทอะไรใหม่">📝 NotePatch <span class="npv" id="npVer"></span></button>
@@ -3283,11 +3283,21 @@ async function recompute() {
 }
 function renderFree(kept, plan) {
   // ไฟล์
-  $('freeList').innerHTML = F.books.map(b => b.error
-    ? `<span class="chip" title="${esc(b.error)}" style="border-color:var(--bad)">${esc(b.name.replace(/\.xls[xm]$/i, ''))} <span class="n" style="color:var(--bad)">อ่านไม่ได้</span></span>`
-    : b.date.getUTCDate() === 1
-      ? `<span class="chip" style="opacity:.55" title="${esc(b.name)} — รายการปลดของวันที่ 1 ไม่นับ (เริ่มนับวันที่ 2 ถึงสิ้นเดือน)">${b.fam && b.fam !== 'PBTV' ? `<span class="g ${FREE_PACKS.find(p => p.id === b.fam).g}">${b.fam}</span>` : ''}<s>${dmy(b.date)}</s> <span class="n">ไม่นับ (วันที่ 1)</span></span>`
-      : `<span class="chip" title="${esc(b.name)}">${b.fam && b.fam !== 'PBTV' ? `<span class="g ${FREE_PACKS.find(p => p.id === b.fam).g}">${b.fam}</span>` : ''}${dmy(b.date)} <span class="n">ปลด ${b.list.length}</span></span>`).join('');
+  // v2.30 ไฟล์รายการปลด: ย่อเป็นกลุ่มตามวันที่ (เหมือนหน้า A) กดเพื่อดูไฟล์ข้างใน
+  const tagOf = b => b.fam && b.fam !== 'PBTV' ? `<span class="g ${FREE_PACKS.find(p => p.id === b.fam).g}">${b.fam}</span>` : '<span class="g gcity">PBTV</span>';
+  const chipOf = b => b.date.getUTCDate() === 1
+    ? `<span class="chip" style="opacity:.55" title="${esc(b.name)} — รายการปลดของวันที่ 1 ไม่นับ (เริ่มนับวันที่ 2 ถึงสิ้นเดือน)">${tagOf(b)}${esc(String(b.name).replace(/\.xls[xm]/i, '').replace(/^รายการหนัง(?:โฆษณา|สื่อ)\s*/, ''))} <span class="n">ไม่นับ</span></span>`
+    : `<span class="chip" title="${esc(b.name)}">${tagOf(b)}${esc(String(b.name).replace(/\.xls[xm]/i, '').replace(/^รายการหนัง(?:โฆษณา|สื่อ)\s*/, ''))} <span class="n">ปลด ${b.list.length}</span></span>`;
+  F.open = F.open || new Set();
+  const errHtml = F.books.filter(b => b.error).map(b => `<span class="chip" title="${esc(b.error)}" style="border-color:var(--bad)">${esc(b.name.replace(/\.xls[xm]$/i, ''))} <span class="n" style="color:var(--bad)">อ่านไม่ได้</span></span>`).join('');
+  const days = new Map();
+  for (const b of F.books) if (!b.error) { const k = iso(b.date); if (!days.has(k)) days.set(k, []); days.get(k).push(b); }
+  $('freeList').innerHTML = errHtml + [...days.keys()].sort().map(k => {
+    const bs = days.get(k), d1 = bs[0].date.getUTCDate() === 1, n = bs.reduce((a, b) => a + b.list.length, 0);
+    const tags = [...new Set(bs.map(tagOf))].join('');
+    return `<details class="srcday" data-k="${k}"${F.open.has(k) ? ' open' : ''}${d1 ? ' style="opacity:.6"' : ''}><summary>📅 <b>${d1 ? '<s>' + dmy(bs[0].date) + '</s>' : dmy(bs[0].date)}</b><span class="n">${bs.length} ไฟล์ · ${d1 ? 'ไม่นับ (วันที่ 1)' : 'ปลด ' + n}</span><span class="gs">${tags}</span></summary><div class="in">${bs.map(chipOf).join('')}</div></details>`;
+  }).join('');
+  $('freeList').querySelectorAll('details.srcday').forEach(d => d.addEventListener('toggle', () => { if (d.open) F.open.add(d.dataset.k); else F.open.delete(d.dataset.k); }));
   $('freeCkList').innerHTML = S.cks.map((c, k) => `<span class="chip" title="${esc(c.book.name)}">${esc(c.book.name)} <span class="n">${c.sheets.length} ชีท</span><span class="rmck" data-frm="${k}" title="ไม่ใช้ใบเช็คนี้ (เอาออกทุกหน้า)">✕</span></span>`).join('');
   const ok = F.books.filter(b => !b.error);
   const has = ok.length > 0;
@@ -3522,8 +3532,9 @@ window.__freeDbg = { F, ckBlocks, packOfSheet, planWrites };
 
 
 // ===== v1.89 NotePatch (มุมขวาบน + เด้งตอนเปิดเว็บ) =====
-const APP_VER = '2.29';
+const APP_VER = '2.30';
 const PATCH_NOTES = [
+  { v: '2.30', tab: 'D', items: ['ไฟล์รายการปลด (ขั้นที่ 1) ย่อเป็นกลุ่มตามวันที่ เหมือนหน้า A: แถวละ 1 วัน บอกจำนวนไฟล์ + จำนวนปลดรวม + ป้ายแพ็ค (PBTV / BKJ1 / BKJ2 / Metro) · กดที่วันที่เพื่อดูไฟล์ข้างใน'] },
   { v: '2.29', tab: 'A', items: ['เพิ่มแท็บ Bravo_BKK (ใบคุณเอฟ): ใช้รายการจากแท็บ ShowDC ในไฟล์ Show DC อัตโนมัติ', 'อ่านหมายเหตุ SDC / ShowDC: "เฉพาะ SDC" / "ออนเฉพาะ จอ…SDC…" = ใส่ · "ยกเว้น SDC / TWT" / "เฉพาะ TWT" / "ออนเฉพาะ EXT" = ไม่ใส่', 'หมายเหตุแบบ "ออนเฉพาะ จอShowDC/ AOT / Base 15 วินาที จออื่นออน Benz_..._30s" → Bravo ใส่ตัว 15s เท่านั้น ไม่ใส่ตัว 30s'] },
   { v: '2.28', tab: 'B/C', items: ['จอที่ย้ายแท็บ (เช่น DGT204-A: 40Red วันที่ 1–15 → Spare วันที่ 16–30): หน้า B สร้างโฟลเดอร์สินค้าจากทั้ง 2 แท็บ (รอบ 1–15 ในโฟลเดอร์ "1-15" + รอบ 16–30 ในโฟลเดอร์จอ) · หน้า C เติมคะแนนได้ทั้ง 2 แท็บ'] },
   { v: '2.27', tab: 'A', items: ['ลบสีที่จำไว้ได้: เอาเมาส์ไปวางที่วงกลมสี แล้วกด × สีแดง (หรือคลิกขวาที่วงกลม)'] },
