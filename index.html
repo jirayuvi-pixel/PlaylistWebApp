@@ -417,7 +417,7 @@ button.primary{color:var(--on-tab,#fff)}
 </head>
 <body>
 <header class="top"><div class="cells" aria-hidden="true"></div><div class="in">
-  <span class="brand">PLAN.<b>B</b> Playlist</span><span class="ep">EP.2 · v2.30</span>
+  <span class="brand">PLAN.<b>B</b> Playlist</span><span class="ep">EP.2 · v2.31</span>
   <span class="sub" id="appSub">จัดรายการสื่อออนไลน์</span>
   <nav class="apptabs" id="appTabs"><button data-app="A" class="on"><i class="dot"></i>A · จัดรายการ</button><button data-app="B"><i class="dot"></i>B · สร้างโฟลเดอร์</button><button data-app="C"><i class="dot"></i>C · เติมคะแนน</button><button data-app="D"><i class="dot"></i>D · คะแนนฟรี</button></nav>
   <button type="button" class="npbtn" id="npBtn" title="ดูว่าเวอร์ชันนี้อัพเดทอะไรใหม่">📝 NotePatch <span class="npv" id="npVer"></span></button>
@@ -575,6 +575,7 @@ button.primary{color:var(--on-tab,#fff)}
       <li>เก็บเฉพาะรายการที่ไม่เกิน 6 วัน (แก้ได้ด้านบน) · 7 วันขึ้นไปตัดทิ้ง</li>
       <li>ชื่อเดียวกัน วันออนเดียวกัน อยู่ในรายการปลดหลายวัน → ใช้วันแรกที่ปลด</li>
       <li>เติมเลข <b>วันสิ้นเดือน</b> (30 หรือ 31) ลงช่องคะแนนของ <b>ทุกจอ</b> ที่มีชื่อหนังนั้นในชีทแพ็คเดียวกัน เฉพาะช่องที่ยังว่าง (ช่องที่มีคะแนนแล้วข้าม)</li>
+      <li>หนังที่อยู่ใต้แถบ <b>วันที่ 27 ถึงสิ้นเดือน</b> และช่องคะแนนยังว่าง → เติมเลขวันสิ้นเดือนให้ <b>ทุกแท็บ ทุกจอ</b> (ไม่ต้องอยู่ในรายการปลด · แก้วันเริ่มได้)</li>
       <li>ถ้าชื่อหนังมีหลายแถว (รอบ 1–15 และ 16–31) เติมแถวของรอบที่ใกล้วันที่ออกที่สุด</li>
       <li>ชื่อที่ไม่ต้องนับ ใช้รายการเดียวกับหน้า A (FastAd, Programmatic ฯลฯ)</li>
     </ul>
@@ -2908,7 +2909,7 @@ const FREE_PACKS = [
   { id: 'Metro', g: 'gmetro', types: [], sheet: /METRO/i, file: /Metro/i, daily: true },
 ];
 const LSF = 'ep2.free';
-const cfg = { packs: FREE_PACKS.map(p => p.id), maxDays: 6, showCut: false, off: [], dup: true };
+const cfg = { packs: FREE_PACKS.map(p => p.id), maxDays: 6, showCut: false, off: [], dup: true, eomFrom: 27 };
 try { const o = JSON.parse(localStorage.getItem(LSF) || '{}'); delete o.packs; Object.assign(cfg, o); } catch (e) { }
 cfg.packs = FREE_PACKS.map(p => p.id).filter(id => !(cfg.off || []).includes(id));     // จำแพ็คที่ปิดไว้ (แพ็คใหม่เปิดให้เอง)
 const saveCfg = () => { try { localStorage.setItem(LSF, JSON.stringify(cfg)); } catch (e) { } };
@@ -3174,6 +3175,7 @@ async function ckBlocks(c) {
 }
 
 /* ----- แผนเติมคะแนน ----- */
+const eomFrom = () => Math.max(1, Math.min(31, parseInt(cfg.eomFrom, 10) || 27));
 async function planWrites(kept) {
   const writes = [], seenCell = new Set(), byItem = new Map(), notFound = [];
   let skipped = 0;
@@ -3252,11 +3254,11 @@ async function planWrites(kept) {
       }
     }
   }
-  // ----- 3. หนังที่ขึ้นวันสุดท้ายของเดือน (เช่น 31/10) ยังไม่มีคะแนน → ใส่เลขวันสิ้นเดือนให้ทุกแท็บ ทุกจอ (v1.74) -----
+  // ----- 3. หนังที่ขึ้นวันที่ 27 ถึงสิ้นเดือน (v2.31 · เดิม v1.74 เฉพาะวันสุดท้าย) ยังไม่มีคะแนน → ใส่เลขวันสิ้นเดือนให้ทุกแท็บ ทุกจอ -----
   const eom = [];
   if (cfg.eom !== false) {
     for (const b of all) for (const x of b.items) {
-      if (!x.start || x.start.getUTCDate() !== lastDay(x.start)) continue;
+      if (!x.start || x.start.getUTCDate() < Math.min(eomFrom(), lastDay(x.start))) continue;
       const day = lastDay(x.start);
       b.codes.forEach((cd, i) => {
         const key = b.full + '|' + b.sheet + '|' + x.row + '|' + cd.col;
@@ -3337,7 +3339,7 @@ function renderFree(kept, plan) {
       ${cfg.dup ? (() => { const d = plan.dup || [], a = d.filter(w => w.rule === '2.1').length, c = d.length - a;
         return `<details class="fnf fdup"><summary>ชื่อซ้ำรอบต้น / ปลายเดือน: ${d.length} ช่อง <span class="note">(2.1 รอบ 16-31 ใส่วันสิ้นเดือน ${a} · 2.2 ย้อนเติมรอบ 1-15 ${c})</span></summary>${d.length ? `<ul>${d.map(w => `<li><b>${w.day}</b> ${esc(w.name)} <span class="note">${esc(w.file)} › ${esc(w.sheet)} › จอ ${esc(w.code)} · แถว ${w.row} · ${w.rule === '2.1' ? 'รอบต้นมีคะแนน (แถว ' + w.from + ')' : 'ตามรอบปลาย (แถว ' + w.from + ')'}</span></li>`).join('')}</ul>` : '<p class="note">ไม่มีช่องชื่อซ้ำที่ต้องเติม</p>'}</details>`; })() : ''}
       ${cfg.eom !== false ? (() => { const e = plan.eom || [];
-        return `<details class="fnf fdup"><summary>หนังที่ขึ้นวันสุดท้ายของเดือน (ยังไม่มีคะแนน): ${e.length} ช่อง <span class="note">ใส่เลขวันสิ้นเดือนให้ทุกแท็บ ทุกจอ</span></summary>${e.length ? `<ul>${e.map(w => `<li><b>${w.day}</b> ${esc(w.name)} <span class="note">${esc(w.file)} › ${esc(w.sheet)} › จอ ${esc(w.code)} · แถว ${w.row}</span></li>`).join('')}</ul>` : '<p class="note">ไม่มีรายการวันสุดท้ายของเดือนที่ยังว่าง</p>'}</details>`; })() : ''}
+        return `<details class="fnf fdup"><summary>หนังที่ขึ้นวันที่ ${eomFrom()} – สิ้นเดือน (ยังไม่มีคะแนน): ${e.length} ช่อง <span class="note">ใส่เลขวันสิ้นเดือนให้ทุกแท็บ ทุกจอ</span></summary>${e.length ? `<ul>${e.map(w => `<li><b>${w.day}</b> ${esc(w.name)} <span class="note">${esc(w.file)} › ${esc(w.sheet)} › จอ ${esc(w.code)} · แถว ${w.row}</span></li>`).join('')}</ul>` : '<p class="note">ไม่มีรายการวันสุดท้ายของเดือนที่ยังว่าง</p>'}</details>`; })() : ''}
       ${nf.length ? `<details class="fnf"><summary>ไม่พบชื่อหนังในใบเช็ค ${nf.length} เรื่อง (ไม่ได้เติม)</summary><ul>${nf.map(x => `<li><span class="g ${FREE_PACKS.find(p => p.id === x.pack).g}">${x.pack}</span> ${esc(x.name)} <span class="note">${dmy(x.on)}–${dmy(x.off)}</span></li>`).join('')}</ul><p class="note">อาจอยู่ในใบเช็คของคนอื่นที่ยังไม่ได้ใส่ หรือชื่อในใบเช็คสะกดต่างกัน</p></details>` : ''}</div>`;
   }
   const nScr = new Set(F.writes.map(w => w.file + '|' + w.sheet + '|' + w.col)).size;
@@ -3367,11 +3369,14 @@ $('freeShowCut').checked = !!cfg.showCut;
   $('freeShowCut').closest('label').after(l);
   $('freeDup').checked = cfg.dup !== false;
   $('freeDup').addEventListener('change', e => { cfg.dup = e.target.checked; saveCfg(); recompute(); });
-  const l2 = document.createElement('label'); l2.className = 'grp'; l2.title = 'หนังที่ขึ้นวันสุดท้ายของเดือน (เช่น แถว 31/10) และช่องคะแนนยังว่าง → ใส่เลขวันสิ้นเดือนให้ทุกแท็บ ทุกจอ';
-  l2.innerHTML = '<input type="checkbox" id="freeEom"> เติมหนังที่ขึ้นวันสุดท้ายของเดือน';
+  const l2 = document.createElement('label'); l2.className = 'grp'; l2.title = 'หนังที่อยู่ใต้แถบวันที่ 27 ถึงสิ้นเดือน และช่องคะแนนยังว่าง → ใส่เลขวันสิ้นเดือนให้ทุกแท็บ ทุกจอ (แก้วันเริ่มได้)';
+  l2.innerHTML = '<input type="checkbox" id="freeEom"> เติมหนังที่ขึ้นวันที่ <input type="number" id="freeEomFrom" min="1" max="31" style="width:48px"> – สิ้นเดือน';
   l.after(l2);
   $('freeEom').checked = cfg.eom !== false;
   $('freeEom').addEventListener('change', e => { cfg.eom = e.target.checked; saveCfg(); recompute(); });
+  $('freeEomFrom').value = eomFrom();
+  $('freeEomFrom').addEventListener('click', e => e.stopPropagation());
+  $('freeEomFrom').addEventListener('change', e => { cfg.eomFrom = e.target.value; cfg.eomFrom = eomFrom(); e.target.value = cfg.eomFrom; saveCfg(); recompute(); });
 }
 $('freeShowCut').addEventListener('change', e => { cfg.showCut = e.target.checked; saveCfg(); recompute(); });
 
@@ -3532,8 +3537,9 @@ window.__freeDbg = { F, ckBlocks, packOfSheet, planWrites };
 
 
 // ===== v1.89 NotePatch (มุมขวาบน + เด้งตอนเปิดเว็บ) =====
-const APP_VER = '2.30';
+const APP_VER = '2.31';
 const PATCH_NOTES = [
+  { v: '2.31', tab: 'D', items: ['คะแนนฟรีปลายเดือน: เดิมเติมเฉพาะหนังที่ขึ้นวันสุดท้ายของเดือน → ตอนนี้หนังที่อยู่ใต้แถบวันที่ 27 ถึงสิ้นเดือน และช่องคะแนนยังว่าง เติมเลขวันสิ้นเดือน (30/31) ให้ทุกแท็บ ทุกจอ', 'แก้วันเริ่มได้ในช่องข้าง "เติมหนังที่ขึ้นวันที่ … – สิ้นเดือน" (ค่าเริ่มต้น 27)'] },
   { v: '2.30', tab: 'D', items: ['ไฟล์รายการปลด (ขั้นที่ 1) ย่อเป็นกลุ่มตามวันที่ เหมือนหน้า A: แถวละ 1 วัน บอกจำนวนไฟล์ + จำนวนปลดรวม + ป้ายแพ็ค (PBTV / BKJ1 / BKJ2 / Metro) · กดที่วันที่เพื่อดูไฟล์ข้างใน'] },
   { v: '2.29', tab: 'A', items: ['เพิ่มแท็บ Bravo_BKK (ใบคุณเอฟ): ใช้รายการจากแท็บ ShowDC ในไฟล์ Show DC อัตโนมัติ', 'อ่านหมายเหตุ SDC / ShowDC: "เฉพาะ SDC" / "ออนเฉพาะ จอ…SDC…" = ใส่ · "ยกเว้น SDC / TWT" / "เฉพาะ TWT" / "ออนเฉพาะ EXT" = ไม่ใส่', 'หมายเหตุแบบ "ออนเฉพาะ จอShowDC/ AOT / Base 15 วินาที จออื่นออน Benz_..._30s" → Bravo ใส่ตัว 15s เท่านั้น ไม่ใส่ตัว 30s'] },
   { v: '2.28', tab: 'B/C', items: ['จอที่ย้ายแท็บ (เช่น DGT204-A: 40Red วันที่ 1–15 → Spare วันที่ 16–30): หน้า B สร้างโฟลเดอร์สินค้าจากทั้ง 2 แท็บ (รอบ 1–15 ในโฟลเดอร์ "1-15" + รอบ 16–30 ในโฟลเดอร์จอ) · หน้า C เติมคะแนนได้ทั้ง 2 แท็บ'] },
