@@ -413,13 +413,31 @@ button.primary{color:var(--on-tab,#fff)}
 .srcday>summary .gs{display:inline-flex;gap:4px;flex-wrap:wrap}
 .srcday>summary .gs .g{font-size:10.5px}
 .srcday .in{display:flex;flex-wrap:wrap;gap:6px;padding:4px 12px 10px}
+.apptabs [data-app="E"] .dot{background:var(--tab-e)}
+:root{--tab-e:#0f766e}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--tab-e:#2dd4bf}}
+:root[data-theme="dark"]{--tab-e:#2dd4bf}
+body[data-app="E"]{--accent:var(--tab-e)}
+#mainE .egrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:12px;margin-top:10px}
+#mainE .eper{display:grid;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;box-shadow:inset 0 3px 0 var(--accent);min-width:0}
+#mainE .eper.off{opacity:.5;box-shadow:none}
+#mainE .eh{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
+#mainE .eh input{accent-color:var(--accent)}
+#mainE .eh .n,#mainE .chip .n{font:500 11.5px var(--f-mono);color:var(--muted)}
+#mainE .ek{display:flex;flex-wrap:wrap;gap:5px}
+#mainE .ew{margin:0;padding-left:18px;font-size:12.5px;color:var(--bad)}
+#mainE .ebar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#mainE .note{font-size:12.5px;color:var(--muted)}
+#mainE .eok{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:12px 0}
+#mainE .eok ul{margin:6px 0;padding-left:20px;font-size:13px}
+#mainE .gobar{display:flex;justify-content:flex-end;margin-top:14px}
 </style>
 </head>
 <body>
 <header class="top"><div class="cells" aria-hidden="true"></div><div class="in">
-  <span class="brand">PLAN.<b>B</b> Playlist</span><span class="ep">EP.2 · v2.32</span>
+  <span class="brand">PLAN.<b>B</b> Playlist</span><span class="ep">EP.2 · v2.33</span>
   <span class="sub" id="appSub">จัดรายการสื่อออนไลน์</span>
-  <nav class="apptabs" id="appTabs"><button data-app="A" class="on"><i class="dot"></i>A · จัดรายการ</button><button data-app="B"><i class="dot"></i>B · สร้างโฟลเดอร์</button><button data-app="C"><i class="dot"></i>C · เติมคะแนน</button><button data-app="D"><i class="dot"></i>D · คะแนนฟรี</button></nav>
+  <nav class="apptabs" id="appTabs"><button data-app="A" class="on"><i class="dot"></i>A · จัดรายการ</button><button data-app="B"><i class="dot"></i>B · สร้างโฟลเดอร์</button><button data-app="C"><i class="dot"></i>C · เติมคะแนน</button><button data-app="D"><i class="dot"></i>D · คะแนนฟรี</button><button data-app="E"><i class="dot"></i>E · สร้างใบเปล่า</button></nav>
   <button type="button" class="npbtn" id="npBtn" title="ดูว่าเวอร์ชันนี้อัพเดทอะไรใหม่">📝 NotePatch <span class="npv" id="npVer"></span></button>
 </div></header>
 <div class="npov" id="npOv" hidden role="dialog" aria-modal="true" aria-labelledby="npTitle">
@@ -581,6 +599,27 @@ button.primary{color:var(--on-tab,#fff)}
       <li>ชื่อที่ไม่ต้องนับ ใช้รายการเดียวกับหน้า A (FastAd, Programmatic ฯลฯ)</li>
     </ul>
   </details>
+</main>
+<main class="wrap" id="mainE" hidden style="margin-top:20px">
+  <section class="intake">
+    <div class="drop" id="eDrop1">
+      <span class="step">ขั้นที่ 1 · ไฟล์รายชื่อจอ</span>
+      <h2>ไฟล์รายชื่อจอ (.xlsx) ที่มีแท็บชื่อคน เช่น "เอฟ 22" "โจ้ 22"</h2>
+      <p>จอในแท็บชื่อไหน ลงใบเช็คคนนั้น · ใช้คอลัมน์ Code / Location / New package / Format</p>
+      <div class="pick"><button type="button" class="refresh" id="eBtnMaster">+ เลือกไฟล์รายชื่อจอ</button></div>
+      <div class="filelist" id="eMaster"></div>
+    </div>
+    <div class="drop" id="eDrop2">
+      <span class="step">ขั้นที่ 2 · ใบเปล่าแม่แบบ</span>
+      <h2>ใบเปล่า 1 ใบ (.xlsm) เป็นแบบ</h2>
+      <p>ใช้หน้าตา สูตร สี ความกว้างคอลัมน์ของใบนี้ · แนะนำใบที่มีชีทครบ (PBTV 4 ชีท, Spare, BKJ1, BKJ2_R/_B, CITY, LEDMETRO)</p>
+      <div class="pick"><button type="button" class="refresh" id="eBtnTpl">+ เลือกใบเปล่าแม่แบบ</button></div>
+      <div class="filelist" id="eTpl"></div>
+    </div>
+  </section>
+  <div id="eMsg"></div>
+  <section id="ePlan" style="margin-top:16px"></section>
+  <div class="gobar"><button class="primary" id="eGo" disabled>สร้างใบเปล่า</button></div>
 </main>
 <div class="toast" id="toast" hidden></div>
 <div class="okov" id="warnOv" hidden role="alertdialog" aria-modal="true" aria-labelledby="warnTitle"><div class="okcard warncard">
@@ -2375,10 +2414,10 @@ window.__ckRemoveFromB = name => {
 $('spbUse').addEventListener('click', async () => { await spbSync(true); toast(`ส่งใบเช็ค ${S.cks.length} ใบไปหน้าสร้างโฟลเดอร์แล้ว`); });
 function showApp(t) {
   document.querySelectorAll('#appTabs button').forEach(b => b.classList.toggle('on', b.dataset.app === t));
-  $('mainA').hidden = t !== 'A'; $('spbWrap').hidden = t === 'A' || t === 'D'; $('mainD').hidden = t !== 'D';
-  $('appSub').textContent = { A: 'จัดรายการสื่อออนไลน์', B: 'สร้างโฟลเดอร์รูป', C: 'เติมคะแนนจากรูป', D: 'คะแนนฟรี · หนังถอดด่วน' }[t];
+  $('mainA').hidden = t !== 'A'; $('spbWrap').hidden = t === 'A' || t === 'D' || t === 'E'; $('mainD').hidden = t !== 'D'; $('mainE').hidden = t !== 'E';
+  $('appSub').textContent = { A: 'จัดรายการสื่อออนไลน์', B: 'สร้างโฟลเดอร์รูป', C: 'เติมคะแนนจากรูป', D: 'คะแนนฟรี · หนังถอดด่วน', E: 'สร้างใบเปล่า · ใบเช็ครูปจากไฟล์รายชื่อจอ' }[t];
   if (t === 'D' && window.__freeRefresh) window.__freeRefresh();
-  if (t === 'A' || t === 'D') return;
+  if (t === 'A' || t === 'D' || t === 'E') return;
   spbInfo(); $('spbBar').hidden = false;
   const f = $('spbFrame'), go = () => {
     const d = f.contentDocument; if (!d) return;
@@ -3586,8 +3625,9 @@ window.__freeDbg = { F, ckBlocks, packOfSheet, planWrites };
 
 
 // ===== v1.89 NotePatch (มุมขวาบน + เด้งตอนเปิดเว็บ) =====
-const APP_VER = '2.32';
+const APP_VER = '2.33';
 const PATCH_NOTES = [
+  { v: '2.33', tab: 'E', items: ['หัวข้อใหม่ E · สร้างใบเปล่า: ใส่ไฟล์รายชื่อจอ (แท็บชื่อคน เช่น "เอฟ 22") + ใบเปล่าแม่แบบ 1 ใบ → ได้ใบเช็ครูป .xlsm ของทุกคน', 'จัดจอลงชีทตาม New package (PBTV 40/80 Blue/Red · BKJ1 · BKJ2 A→_R / B→_B · LEDMETRO · CITY TV 25 · Show DC → Bravo_BKK · ไม่มี package → Spare) เติมรหัสจอ / Format / ชื่อจุด + ชีท Analysis ให้ · ชีทที่ไม่มีจอลบออก', 'ใบใหม่ไม่มีปุ่ม Add / Send (ใส่เพิ่มเองได้)'] },
   { v: '2.32', tab: 'D', items: ['กลุ่มเวอร์ชัน: Finnomena_V1/V2/V3_24Nov26 กับ Finnomena_New_V1/V2/V3_26Nov26 (และ Finnomena_V…_Revise_26Nov26) ทั้ง 15s / 30s — จอไหนมีรูปเรื่องใดเรื่องหนึ่งในกลุ่ม เรื่องอื่นในกลุ่มที่ยังว่างได้คะแนนฟรี (เลขวันสิ้นเดือน) ทั้งเก่า→ใหม่ และใหม่→เก่า', 'เพิ่ม/แก้กลุ่มเองได้: ติ๊ก "เติมกลุ่มเวอร์ชัน" แล้วกด "แก้กลุ่ม" (1 บรรทัด = 1 กลุ่ม ชื่อคั่นด้วย , ใช้ * แทนส่วนที่ต่างกันได้)'] },
   { v: '2.31', tab: 'D', items: ['คะแนนฟรีปลายเดือน: เดิมเติมเฉพาะหนังที่ขึ้นวันสุดท้ายของเดือน → ตอนนี้หนังที่อยู่ใต้แถบวันที่ 27 ถึงสิ้นเดือน และช่องคะแนนยังว่าง เติมเลขวันสิ้นเดือน (30/31) ให้ทุกแท็บ ทุกจอ', 'แก้วันเริ่มได้ในช่องข้าง "เติมหนังที่ขึ้นวันที่ … – สิ้นเดือน" (ค่าเริ่มต้น 27)'] },
   { v: '2.30', tab: 'D', items: ['ไฟล์รายการปลด (ขั้นที่ 1) ย่อเป็นกลุ่มตามวันที่ เหมือนหน้า A: แถวละ 1 วัน บอกจำนวนไฟล์ + จำนวนปลดรวม + ป้ายแพ็ค (PBTV / BKJ1 / BKJ2 / Metro) · กดที่วันที่เพื่อดูไฟล์ข้างใน'] },
@@ -3696,6 +3736,481 @@ function groupSrcList() {
   }
 }
 { const _as = addSources; addSources = async function (files) { await _as(files); groupSrcList(); }; }
+
+/* ===== v2.33 · E · สร้างใบเปล่า (ใบเช็ครูปของ QC จากไฟล์รายชื่อจอ แท็บชื่อคน) =====
+   ไฟล์รายชื่อจอ (แท็บ "เอฟ 22" "โจ้ 22" …) + ใบเปล่าแม่แบบ 1 ใบ (.xlsm) → ใบเช็ครูปของทุกคน
+   - จอในแท็บชื่อไหน ลงใบคนนั้น (ไม่ดูคอลัมน์คนรับผิดชอบ)
+   - New package → ชีท: PBTV 40/80 Blue/Red · BANGKOKJAM_xx → BANGKOK_JAM1 · BANGKOKJAM2_xx (A→_R / B→_B) · LEDMETRO · ID-xx → CITY TV 25 · Show DC → Bravo_BKK
+   - หัวจอ (รหัสจอ / Format / ชื่อจุด) สูตร สี ความกว้างคอลัมน์ คัดลอกจากจอแรกของชีทแม่แบบ · ชีทที่ไม่มีจอ = ลบออก · ชีท Analysis เขียนรายชื่อจอใหม่
+   - ไม่มีปุ่ม Add / Send (ปุ่ม ActiveX สร้างใหม่ไม่ได้) */
+const EGEN = (() => {
+  const colNum = s => { let n = 0; for (const ch of s) n = n * 26 + ch.charCodeAt(0) - 64; return n; };
+  const colStr = n => { let s = ''; while (n > 0) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; };
+  const xesc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const unx = s => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&#(\d+);/g, (m, d) => String.fromCodePoint(+d)).replace(/&amp;/g, '&');
+  const sv = v => v === null || v === undefined ? '' : String(v instanceof Date ? '' : v).trim();
+  const pad = (n, k) => String(+n).padStart(k, '0');
+
+  // ---------- ไฟล์รายชื่อจอ ----------
+  const SKIP_TAB = /data\s*base|inmall|cctv|write\s*off|ทีมงาน/i;
+  async function readMaster(buf, name) {
+    const book = await readBook(buf, name);
+    const people = [];
+    for (const sh of book.sheets) {
+      const m = /^(.+?)\s*(\d+)\s*$/.exec(sh.name.trim());
+      if (!m || SKIP_TAB.test(sh.name)) continue;
+      const rows = await book.rows(sh.name);
+      const hr = rows.findIndex(r => r && r.some(v => /^code$/i.test(sv(v))));
+      if (hr < 0) continue;
+      const H = rows[hr].map(sv), ix = re => H.findIndex(h => re.test(h));
+      const ci = ix(/^code$/i), li = ix(/^location/i), oi = ix(/^older/i), pi = ix(/^new\s*package/i), fi = ix(/^format/i), wi = ix(/รับผิดชอบ/), ni = ix(/หมายเหตุ/);
+      const screens = [];
+      for (let r = hr + 1; r < rows.length; r++) {
+        const rw = rows[r] || [], code = sv(rw[ci]); if (!code) continue;
+        const s = { code, loc: sv(rw[li]).replace(/\s+/g, ' '), older: sv(rw[oi]), pkg: sv(rw[pi]), fmt: sv(rw[fi]), owner: sv(rw[wi]), note: sv(rw[ni]) };
+        Object.assign(s, kindOf(s)); screens.push(s);
+      }
+      if (screens.length) people.push({ tab: sh.name.trim(), name: m[1].trim(), screens });
+    }
+    return people;
+  }
+
+  // ---------- จอ → ชีท ----------
+  const KINDS = {
+    P80R: { title: 'PBTV 80Red', label: 'PBTV 80 Red', media: 'Pic @ Plan B TV 80 RED', tag: '80R', block: true },
+    P80B: { title: 'PBTV 80Blue', label: 'PBTV 80 Blue', media: 'Pic @ Plan B TV 80 BLUE', tag: '80B', block: true },
+    P40R: { title: 'PBTV 40Red', label: 'PBTV 40 Red', media: 'Pic @ Plan B TV 40 RED', tag: '40R', block: true },
+    P40B: { title: 'PBTV 40Blue', label: 'PBTV 40 Blue', media: 'Pic @ Plan B TV 40 BLUE', tag: '40B', block: true },
+    SPARE: { title: 'Spare', label: 'Spare', media: 'จอทดแทน Spare', block: true },
+    BKJ1: { title: 'BANGKOK_JAM1', label: 'BANGKOK JAM', media: 'Pic @ Bangkok Jams 1' },
+    BKJ2A: { title: 'BANGKOK_JAM2_R', label: 'BANGKOK JAM2_R', media: 'Pic @ Bangkok Jams 2' },
+    BKJ2B: { title: 'BANGKOK_JAM2_B', label: 'BANGKOK JAM2_B', media: 'Pic @ Bangkok Jams 2' },
+    CITY: { title: 'CITY TV 25', label: 'CITY TV 25', media: 'Pic @ City TV 25' },
+    METRO: { title: 'LEDMETRO', label: 'LEDMETRO', media: 'Pic @ Metro LED' },
+    LA: { title: 'LA PLANB', label: 'LA PLANB', media: 'Pic @ LA Plan B' },
+    BRAVO: { title: 'Bravo_BKK', label: 'Bravo_BKK', media: 'Pic @ Bravo BKK' },
+    SIG: { title: 'Signature Max', label: 'Signature Max', media: 'Pic @ Signature Max' },
+    BASE: { title: 'BASE', label: 'BASE', media: 'Pic @ BASE' },
+    DUSIT: { title: 'Dusit Central Park', label: 'Dusit Central', media: 'Pic @ Dusit Central Park' },
+  };
+  const ORDER = ['P80R', 'P80B', 'P40R', 'P40B', 'SPARE', 'BKJ1', 'BKJ2A', 'BKJ2B', 'CITY', 'METRO', 'LA', 'BRAVO', 'SIG', 'BASE', 'DUSIT'];
+  function kindOf(s) {
+    const c = s.code.toUpperCase().replace(/\s+/g, ''), p = s.pkg.toUpperCase().replace(/\s+/g, '');
+    let m;
+    if ((m = /^BANGKOKJAM2_?(\d+)/.exec(c))) return p === 'B' ? { kind: 'BKJ2B', key: pad(m[1], 2) } : { kind: 'BKJ2A', key: pad(m[1], 2), warn: p === 'A' ? '' : 'ไม่ระบุ A / B → ใส่ BANGKOK_JAM2_R' };
+    if ((m = /^BANGKOKJAM1?_?(\d+)/.exec(c))) return { kind: 'BKJ1', key: pad(m[1], 2) };
+    if ((m = /^LEDMETRO_?(\d+)/.exec(c))) return { kind: 'METRO', key: pad(m[1], 3) };
+    if ((m = /^ID-?(\d+)/.exec(c))) return { kind: 'CITY', key: 'ID-' + pad(m[1], 2) };
+    if (/^LAPB|LAPLANB/.test(p) || (/PLANB/.test(c) && /มุม/.test(s.code))) return { kind: 'LA', key: s.code.trim() };
+    if (/^SHOWDC/.test(c)) { const z = /zone\s*_?([A-Z])\b/i.exec(s.loc) || /([A-Z])\s*$/i.exec(s.loc); return { kind: 'BRAVO', key: z ? z[1].toUpperCase() : '?', warn: z ? '' : 'อ่าน Zone ไม่ได้' }; }
+    if (/^BASE$/.test(c) || (/SIG|SAGNATURE/.test(p) && /^BASE$/i.test(s.fmt))) { const z = /([A-C])\s*[-–]\s*([A-C])/i.exec(s.loc); return { kind: 'BASE', key: z ? `BASE ${z[1].toUpperCase()}-${z[2].toUpperCase()}` : 'BASE', warn: z ? '' : 'อ่านจอ BASE (A-B / B-C) ไม่ได้' }; }
+    if (/SIG|SAGNATURE/.test(p)) return { kind: 'SIG', key: /^DGT/.test(c) ? s.code.trim() : (s.loc || s.code).trim() };
+    if (/^DUSIT/.test(c)) return { kind: 'DUSIT', key: 'Dusit Central' };
+    const dgt = s.code.trim().replace(/^(DGT[-\w]*\d+)\s+([AB])$/i, '$1-$2');      // "DGT251 B" → "DGT251-B"
+    if ((m = /^PBTV(40|80)(BLUE|RED)/.exec(p))) {
+      const key = /prime\s*9/i.test(s.loc) || /^PR9$/i.test(s.fmt) ? 'The Prime 9' : dgt;
+      return { kind: 'P' + m[1] + m[2][0], key, warn: /^DGT|^The Prime 9$/i.test(key) ? '' : 'รหัสจอไม่ใช่ DGT — หน้า A อาจไม่รู้จักจอนี้' };
+    }
+    if (/^DGT/.test(c)) {
+      return { kind: 'SPARE', key: dgt, warn: /SPARE/.test(p) ? '' : (p ? 'New package "' + s.pkg + '"' : 'ไม่มี New package') + ' → ใส่ชีท Spare' };
+    }
+    return { kind: null, key: s.code.trim(), warn: 'ไม่รู้ว่าต้องลงชีทไหน (ไม่ได้ใส่)' };
+  }
+  function sheetKind(n) {
+    const u = n.toUpperCase().replace(/\s+/g, '');
+    if (u === 'ANALYSIS') return 'ANALYSIS';
+    let m = /PBTV_?(40|80)(BLUE|RED)/.exec(u); if (m) return 'P' + m[1] + m[2][0];
+    if (/SPARE/.test(u)) return 'SPARE';
+    if (/JAM2.*B$/.test(u)) return 'BKJ2B';
+    if (/JAM2/.test(u)) return 'BKJ2A';
+    if (/JAM/.test(u)) return 'BKJ1';
+    if (/C[IY]TY/.test(u)) return 'CITY';
+    if (/LED|METRO/.test(u)) return 'METRO';
+    if (/LAPLAN/.test(u)) return 'LA';
+    if (/BRAVO|SHOWDC/.test(u)) return 'BRAVO';
+    if (/SIGNATURE/.test(u)) return 'SIG';
+    if (/^BASE$/.test(u)) return 'BASE';
+    if (/DUSIT/.test(u)) return 'DUSIT';
+    return null;
+  }
+  const fmtTag = f => { f = sv(f); return !f ? '' : /^\(.*\)$/.test(f) ? f : '(' + f + ')'; };
+  function analysisName(s) {
+    const k = s.kind, loc = s.loc;
+    if (KINDS[k] && KINDS[k].tag) return [s.key, loc, '(' + KINDS[k].tag + ')', fmtTag(s.fmt)].filter(Boolean).join(' ');
+    if (k === 'BKJ1') return `BKJ1_${s.key} @ ${loc}`;
+    if (k === 'BKJ2A' || k === 'BKJ2B') return `BKJ2_${s.key} @ ${loc} (${k === 'BKJ2B' ? 'B' : 'A'})`;
+    if (k === 'METRO') return `METRO_${s.key} @ ${loc}`;
+    if (k === 'BRAVO') return `Bravo BKK ${s.key} @ ${loc}`;
+    return [s.key, loc].filter(Boolean).join(' ');
+  }
+  // ค่าที่เขียนหัวจอ: รหัสจอ / Format / ชื่อจุด
+  function headOf(s) {
+    if (s.kind === 'BRAVO') return { code: s.key, fmt: '', loc: 'Show DC ' + s.key };
+    if (KINDS[s.kind] && KINDS[s.kind].block) return { code: s.key, fmt: fmtTag(s.fmt), loc: s.loc };
+    return { code: s.key, fmt: '', loc: s.loc };
+  }
+
+  // ---------- XML ----------
+  const ROW_RE = /<row\b[^>]*?(?:\/>|>[\s\S]*?<\/row>)/g;
+  const CELL_RE = /<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g;
+  function parseRows(sheetData) {
+    const rows = [];
+    for (const rm of sheetData.match(ROW_RE) || []) {
+      const open = /^<row\b([^>]*?)\/?>/.exec(rm); const attrs = open[1];
+      const r = +/\br="(\d+)"/.exec(attrs)[1];
+      const cells = [];
+      if (!/\/>$/.test(open[0])) for (const cm of rm.matchAll(CELL_RE)) {
+        const ref = /\br="([A-Z]+)(\d+)"/.exec(cm[1]); if (!ref) continue;
+        cells.push({ col: colNum(ref[1]), attrs: cm[1], inner: cm[2] || '' });
+      }
+      rows.push({ r, attrs, cells });
+    }
+    return rows;
+  }
+  const cellXml = (col, r, attrs, inner) => {
+    const a = attrs.replace(/\br="[A-Z]+\d+"/, `r="${colStr(col)}${r}"`);
+    return inner ? `<c${a}>${inner}</c>` : `<c${a}/>`;
+  };
+  const textOf = (c, sst) => {
+    if (!c || !c.inner) return '';
+    if (/\bt="s"/.test(c.attrs)) { const v = /<v>(\d+)<\/v>/.exec(c.inner); return v ? sst[+v[1]] || '' : ''; }
+    if (/\bt="inlineStr"/.test(c.attrs)) return unx(((c.inner.match(/<t[^>]*>([\s\S]*?)<\/t>/g) || []).map(t => t.replace(/<[^>]+>/g, ''))).join(''));
+    const v = /<v>([\s\S]*?)<\/v>/.exec(c.inner); return v ? unx(v[1]) : '';
+  };
+  const setText = (c, text) => {
+    c.attrs = c.attrs.replace(/\s+t="[^"]*"/, '');
+    if (text === '' || text === null || text === undefined) { c.inner = ''; return; }
+    c.attrs += ' t="inlineStr"'; c.inner = `<is><t xml:space="preserve">${xesc(text)}</t></is>`;
+  };
+  const clearVal = c => { c.attrs = c.attrs.replace(/\s+t="[^"]*"/, ''); c.inner = ''; };
+  // เลื่อนคอลัมน์ในสูตร (ไม่แตะชื่อฟังก์ชัน / ข้อความในเครื่องหมายคำพูด)
+  function shiftFormula(f, map) {
+    return f.split(/("[^"]*")/).map((part, i) => i % 2 ? part : part.replace(/(^|[^A-Za-z_\d!.'])(\$?)([A-Z]{1,3})(\$?)(\d+)(?![\d(A-Za-z_])/g,
+      (m, pre, d1, col, d2, row) => { const n = map(colNum(col)); return pre + d1 + colStr(n) + d2 + row; })).join('');
+  }
+  const parseSst = xml => (xml.match(/<si>[\s\S]*?<\/si>/g) || []).map(si => unx((si.match(/<t[^>]*>([\s\S]*?)<\/t>/g) || []).map(t => t.replace(/<[^>]+>/g, '')).join('')));
+
+  // ---------- สร้างชีทจอ (คัดลอกจอแรกของแม่แบบ N ครั้ง) ----------
+  function rebuildSheet(xml, sst, kind, heads, label) {
+    const i0 = xml.indexOf('<sheetData'), i1 = xml.indexOf('</sheetData>');
+    const sdOpen = /<sheetData[^>]*>/.exec(xml.slice(i0))[0];
+    const rows = parseRows(xml.slice(i0 + sdOpen.length, i1));
+    const row = r => rows.find(x => x.r === r);
+    const r6 = row(6) || { cells: [] };
+    const labels = r6.cells.filter(c => { const t = textOf(c, sst).trim(); return t.startsWith('จำนวนสินค้า') && !t.includes('(None)'); }).map(c => c.col);
+    if (!labels.length) throw new Error('ไม่พบช่อง "จำนวนสินค้า" ในแถว 6');
+    const isBlock = !!(KINDS[kind] && KINDS[kind].block);
+    let u0, stride, T, nameCol;
+    if (isBlock) { nameCol = labels[0]; u0 = nameCol - 1; stride = labels.length > 1 && labels[1] - labels[0] <= 4 ? labels[1] - labels[0] : 3; T = 1; while (labels.includes(nameCol + T * stride)) T++; }
+    else {
+      nameCol = labels[0]; u0 = nameCol + 1; stride = 1; T = 0;
+      for (let c = u0; ; c++) { const x = r6.cells.find(q => q.col === c); if (x && /<f>/.test(x.inner)) T++; else break; }
+      T = Math.max(T, 1);
+    }
+    const N = heads.length, R0 = u0, R1 = u0 + T * stride - 1, delta = (N - T) * stride;
+    const scoreOff = isBlock ? nameCol + 1 - u0 : 0;        // คอลัมน์คะแนน/รหัสจอในหน่วยจอ
+    const unitOf = c => Math.floor((c - R0) / stride);
+    const mapCol = c => c < R0 ? [[c, -1]] : c > R1 ? [[c + delta, -1]] : unitOf(c) !== 0 ? [] : heads.map((h, k) => [c + k * stride, k]);
+    const fmapFor = k => c => c < R0 ? c : c > R1 ? c + delta : unitOf(c) === 0 ? c + k * stride : c;
+    // แถวหัวจอในแม่แบบ: รหัสจอ / Format / ชื่อจุด
+    const sc = u0 + scoreOff, txt = r => { const x = row(r); const c = x && x.cells.find(q => q.col === sc); return c ? textOf(c, sst).trim() : ''; };
+    let codeRow = [11, 12, 13].find(r => txt(r) && !/^PBTV|^BANGKOK|^CITY/i.test(txt(r))) || (isBlock ? 12 : 11);
+    const fmtRow = isBlock ? codeRow + 1 : 0, locRow = 14;
+    const want = new Map();   // "r|col" → text
+    heads.forEach((h, k) => {
+      const col = sc + k * stride;
+      want.set(codeRow + '|' + col, h.code);
+      if (fmtRow) want.set(fmtRow + '|' + col, h.fmt);
+      want.set(locRow + '|' + col, h.loc);
+    });
+    const out = [];
+    for (const rw of rows) {
+      const cells = [];
+      for (const c of rw.cells) for (const [nc, k] of mapCol(c.col)) {
+        const x = { col: nc, attrs: c.attrs, inner: c.inner };
+        if (k >= 0) {
+          if (/<f>/.test(x.inner)) x.inner = x.inner.replace(/<f>([\s\S]*?)<\/f>/, (m, f) => '<f>' + shiftFormula(unx(f), fmapFor(k)).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</f>');   // เก็บค่าที่คำนวณไว้ (หน้า B อ่านตัวเลขแถว 6)
+          if (rw.r >= 22) clearVal(x);
+        } else if (/<f>/.test(x.inner)) x.inner = x.inner.replace(/<f>([\s\S]*?)<\/f>/, (m, f) => '<f>' + shiftFormula(unx(f), fmapFor(-1)).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</f>');
+        const key = rw.r + '|' + nc;
+        if (want.has(key)) { setText(x, want.get(key)); want.delete(key); }
+        if (label && rw.r === 11 && nc === (isBlock ? nameCol + (k >= 0 ? k * stride : 0) : nameCol)) setText(x, label);
+        cells.push(x);
+      }
+      for (const [key, t] of want) { const [r, col] = key.split('|').map(Number); if (r === rw.r && t) { const x = { col, attrs: ` r="A1"`, inner: '' }; setText(x, t); cells.push(x); want.delete(key); } }
+      cells.sort((a, b) => a.col - b.col);
+      const seen = new Set(), uniq = cells.filter(c => !seen.has(c.col) && seen.add(c.col));
+      const attrs = rw.attrs.replace(/\s+spans="[^"]*"/, '');
+      out.push(uniq.length ? `<row${attrs}>${uniq.map(c => cellXml(c.col, rw.r, c.attrs, c.inner)).join('')}</row>` : `<row${attrs}/>`);
+    }
+    let head = xml.slice(0, i0), tail = xml.slice(i1 + '</sheetData>'.length);
+    // คอลัมน์ (ความกว้าง)
+    head = head.replace(/<cols>([\s\S]*?)<\/cols>/, (m, inner) => {
+      const per = new Map();
+      for (const cm of inner.matchAll(/<col\b([^>]*?)\/>/g)) {
+        const a = cm[1], mn = +/min="(\d+)"/.exec(a)[1], mx = +/max="(\d+)"/.exec(a)[1];
+        for (let c = mn; c <= Math.min(mx, 400); c++) for (const [nc] of mapCol(c)) per.set(nc, a.replace(/min="\d+"/, `min="${nc}"`).replace(/max="\d+"/, `max="${nc}"`));
+        if (mx > 400) per.set(mx + delta, a.replace(/min="\d+"/, `min="${401 + delta}"`).replace(/max="\d+"/, `max="${mx + delta}"`));
+      }
+      return '<cols>' + [...per.keys()].sort((a, b) => a - b).map(k => `<col${per.get(k)}/>`).join('') + '</cols>';
+    });
+    head = head.replace(/<dimension\b[^>]*\/>/, '').replace(/\s+tabSelected="1"/, '');
+    // ช่องผสาน
+    const rng = ref => { const m = /^([A-Z]+)(\d+)(?::([A-Z]+)(\d+))?$/.exec(ref); return m ? { c1: colNum(m[1]), r1: +m[2], c2: colNum(m[3] || m[1]), r2: +(m[4] || m[2]) } : null; };
+    const refOf = (c1, r1, c2, r2) => c1 === c2 && r1 === r2 ? colStr(c1) + r1 : `${colStr(c1)}${r1}:${colStr(c2)}${r2}`;
+    const merges = [];
+    for (const mm of tail.matchAll(/<mergeCell ref="([^"]+)"\/>/g)) {
+      const g = rng(mm[1]); if (!g) continue;
+      const in1 = g.c1 >= R0 && g.c1 <= R1, in2 = g.c2 >= R0 && g.c2 <= R1;
+      if (g.c2 < R0) merges.push(mm[1]);
+      else if (g.c1 > R1) merges.push(refOf(g.c1 + delta, g.r1, g.c2 + delta, g.r2));
+      else if (in1 && in2 && unitOf(g.c1) === 0 && unitOf(g.c2) === 0) heads.forEach((h, k) => merges.push(refOf(g.c1 + k * stride, g.r1, g.c2 + k * stride, g.r2)));
+      else if ((g.c1 < R0 || (in1 && unitOf(g.c1) === 0)) && (g.c2 > R1 || (in2 && unitOf(g.c2) === T - 1))) merges.push(refOf(g.c1, g.r1, g.c2 + delta, g.r2));
+    }
+    tail = tail.replace(/<mergeCells[^>]*>[\s\S]*?<\/mergeCells>/, merges.length ? `<mergeCells count="${merges.length}">${merges.map(r => `<mergeCell ref="${r}"/>`).join('')}</mergeCells>` : '');
+    // Conditional formatting: ชื่อหนังซ้ำ (ไฮไลท์) ต่อจอ
+    const cfs = tail.match(/<conditionalFormatting\b[\s\S]*?<\/conditionalFormatting>/g) || [];
+    const dup = cfs.map(x => /type="duplicateValues"[^>]*dxfId="(\d+)"|dxfId="(\d+)"[^>]*type="duplicateValues"/.exec(x)).find(Boolean);
+    const keepCf = isBlock ? [] : cfs.filter(x => { const sq = /sqref="([^"]+)"/.exec(x); return sq && sq[1].split(/\s+/).every(r => { const g = rng(r); return g && g.c2 < R0; }); });
+    let pr = 1; const newCf = keepCf.map(x => x.replace(/priority="\d+"/g, () => `priority="${pr++}"`));
+    if (isBlock && dup) heads.forEach((h, k) => { const nc = colStr(nameCol + k * stride); newCf.push(`<conditionalFormatting sqref="${nc}22:${nc}1048576"><cfRule type="duplicateValues" dxfId="${dup[1] || dup[2]}" priority="${pr++}"/></conditionalFormatting>`); });
+    tail = tail.replace(/<conditionalFormatting\b[\s\S]*?<\/conditionalFormatting>/g, '');
+    if (newCf.length) { const at = tail.search(/<(dataValidations|hyperlinks|printOptions|pageMargins|pageSetup|headerFooter|rowBreaks|colBreaks|drawing|legacyDrawing|tableParts|extLst)\b/); tail = at < 0 ? newCf.join('') + tail : tail.slice(0, at) + newCf.join('') + tail.slice(at); }
+    // ปุ่ม ActiveX / VML
+    tail = tail.replace(/<legacyDrawing\b[^>]*\/>/g, '').replace(/<controls>[\s\S]*?<\/controls>/g, '').replace(/<mc:AlternateContent\b[^>]*>\s*<mc:Choice\b[^>]*>\s*<controls>[\s\S]*?<\/mc:AlternateContent>/g, '');
+    return { xml: head + sdOpen + out.join('') + '</sheetData>' + tail, scoreCols: heads.map((h, k) => colStr(sc + k * stride)) };
+  }
+
+  // ---------- ชีท Analysis ----------
+  function rebuildAnalysis(xml, sst, list) {
+    const i0 = xml.indexOf('<sheetData'), i1 = xml.indexOf('</sheetData>');
+    const sdOpen = /<sheetData[^>]*>/.exec(xml.slice(i0))[0];
+    const rows = parseRows(xml.slice(i0 + sdOpen.length, i1));
+    const tpl = rows.find(x => x.r === 2); if (!tpl) return xml;
+    const foot = rows.find(x => x.r > 2 && x.cells.some(c => /คะแนนเฉลี่ย/.test(textOf(c, sst))));
+    const fr = foot ? foot.r : Math.max(...rows.map(x => x.r)) + 1;
+    const role = c => { const t = textOf(c, sst).trim(); if (/<f>/.test(c.inner)) return 'f'; if (/^\d+$/.test(t) && !/t="s"/.test(c.attrs)) return 'i'; if (/^Pic\s*@|Spare|จอทดแทน/i.test(t)) return 'm'; if (/^online$/i.test(t)) return 'o'; if (t) return 'n'; return ''; };
+    const roles = tpl.cells.map(role);
+    const out = [];
+    for (const rw of rows) if (rw.r < 2) out.push(rw);
+    list.forEach((it, i) => {
+      const r = 2 + i;
+      out.push({ r, attrs: tpl.attrs.replace(/\br="\d+"/, `r="${r}"`), cells: tpl.cells.map((c, j) => {
+        const x = { col: c.col, attrs: c.attrs, inner: '' };
+        const ro = roles[j];
+        if (ro === 'i') { x.attrs = x.attrs.replace(/\s+t="[^"]*"/, ''); x.inner = `<v>${i + 1}</v>`; }
+        else if (ro === 'm') setText(x, it.media);
+        else if (ro === 'o') setText(x, 'Online');
+        else if (ro === 'n') setText(x, it.name);
+        else if (ro === 'f') { x.attrs = x.attrs.replace(/\s+t="[^"]*"/, ''); x.inner = `<f>${xesc(it.ref)}</f>`; }
+        return x;
+      }) });
+    });
+    const shift = (2 + list.length) - fr;
+    for (const rw of rows) if (rw.r >= fr) {
+      const r = rw.r + shift;
+      out.push({ r, attrs: rw.attrs.replace(/\br="\d+"/, `r="${r}"`), cells: rw.cells.map(c => {
+        const x = { col: c.col, attrs: c.attrs, inner: c.inner };
+        if (rw === foot && /<f>/.test(x.inner)) x.inner = x.inner.replace(/<f>([\s\S]*?)<\/f>/, (m, f) => '<f>' + f.replace(/([A-Z]+)2:([A-Z]+)\d+/, (q, c1, c2) => `${c1}2:${c2}${1 + Math.max(1, list.length)}`) + '</f>').replace(/<v>[\s\S]*?<\/v>/, '');
+        return x;
+      }) });
+    }
+    const body = out.map(rw => { const a = rw.attrs.replace(/\s+spans="[^"]*"/, ''); return rw.cells.length ? `<row${a}>${rw.cells.map(c => cellXml(c.col, rw.r, c.attrs, c.inner)).join('')}</row>` : `<row${a}/>`; }).join('');
+    let head = xml.slice(0, i0).replace(/<dimension\b[^>]*\/>/, ''), tail = xml.slice(i1 + '</sheetData>'.length);
+    tail = tail.replace(/<mergeCells[^>]*>[\s\S]*?<\/mergeCells>/, '').replace(/<conditionalFormatting\b[\s\S]*?<\/conditionalFormatting>/g, '');
+    return head + sdOpen + body + '</sheetData>' + tail;
+  }
+
+  // ---------- แม่แบบ ----------
+  async function loadTemplate(buf) {
+    const zip = await JSZip.loadAsync(buf);
+    const wb = await zip.file('xl/workbook.xml').async('string');
+    const rels = await zip.file('xl/_rels/workbook.xml.rels').async('string');
+    const sstF = zip.file('xl/sharedStrings.xml'); const sst = sstF ? parseSst(await sstF.async('string')) : [];
+    const relMap = {}; for (const m of rels.matchAll(/<Relationship\b[^>]*>/g)) { const id = /Id="([^"]+)"/.exec(m[0])[1], t = /Target="([^"]+)"/.exec(m[0])[1]; relMap[id] = t.replace(/^\/?(xl\/)?/, ''); }
+    const sheets = [...wb.matchAll(/<sheet\b[^>]*\/>/g)].map(m => { const tag = m[0]; const name = unx(/name="([^"]*)"/.exec(tag)[1]), rid = /r:id="([^"]+)"/.exec(tag)[1]; return { tag, name, rid, path: 'xl/' + relMap[rid], kind: sheetKind(name) }; });
+    return { buf, sst, sheets };
+  }
+  const KIND_FALLBACK = { SPARE: ['P80R', 'P80B', 'P40R', 'P40B'], P80R: ['P80B', 'P40R', 'P40B', 'SPARE'], P80B: ['P80R', 'P40B', 'P40R', 'SPARE'], P40R: ['P40B', 'P80R', 'P80B', 'SPARE'], P40B: ['P40R', 'P80B', 'P80R', 'SPARE'],
+    BKJ2A: ['BKJ2B', 'BKJ1'], BKJ2B: ['BKJ2A', 'BKJ1'], BKJ1: ['BKJ2A', 'BKJ2B'], CITY: ['BKJ1', 'BKJ2A'], METRO: ['BKJ1', 'BKJ2A'], LA: ['BKJ1', 'CITY'], BRAVO: ['BKJ1', 'CITY'], SIG: ['BKJ1', 'CITY'], BASE: ['BKJ1', 'CITY'], DUSIT: ['BKJ1', 'CITY'] };
+
+  // ---------- สร้างใบของ 1 คน ----------
+  async function buildFor(tplInfo, person) {
+    const zip = await JSZip.loadAsync(tplInfo.buf);
+    const sst = tplInfo.sst, notes = [];
+    let wb = await zip.file('xl/workbook.xml').async('string');
+    let rels = await zip.file('xl/_rels/workbook.xml.rels').async('string');
+    let ct = await zip.file('[Content_Types].xml').async('string');
+    const groups = {}; for (const s of person.screens) if (s.kind) (groups[s.kind] = groups[s.kind] || []).push(s);
+    const tplByKind = {}; for (const sh of tplInfo.sheets) if (sh.kind && sh.kind !== 'ANALYSIS' && !tplByKind[sh.kind]) tplByKind[sh.kind] = sh;
+    const keep = [], analysis = [], made = [];
+    let nextSheet = Math.max(0, ...Object.keys(zip.files).map(f => +(/^xl\/worksheets\/sheet(\d+)\.xml$/.exec(f) || [0, 0])[1])) + 1;
+    let nextDraw = Math.max(0, ...Object.keys(zip.files).map(f => +(/^xl\/drawings\/drawing(\d+)\.xml$/.exec(f) || [0, 0])[1])) + 1;
+    let nextRid = Math.max(0, ...[...rels.matchAll(/Id="rId(\d+)"/g)].map(m => +m[1])) + 1;
+    let nextSheetId = Math.max(0, ...[...wb.matchAll(/sheetId="(\d+)"/g)].map(m => +m[1])) + 1;
+    const relsPath = p => p.replace(/([^/]+)$/, '_rels/$1.rels');
+    async function cleanRels(path, clone) {
+      const f = zip.file(relsPath(path)); if (!f) return null;
+      let x = await f.async('string');
+      x = x.replace(/<Relationship\b[^>]*Type="[^"]*\/(control|vmlDrawing|image)"[^>]*\/>/g, '');
+      if (clone) x = x.replace(/<Relationship\b[^>]*Type="[^"]*\/printerSettings"[^>]*\/>/g, '');
+      return x;
+    }
+    async function cleanDrawing(drawPath) {
+      const f = zip.file(drawPath); if (!f) return;
+      let d = await f.async('string');
+      d = d.replace(/<mc:AlternateContent\b[\s\S]*?<\/mc:AlternateContent>/g, m => /CommandButton|a14:compatExt|ActiveX/i.test(m) ? '' : m)
+        .replace(/<xdr:twoCellAnchor\b[\s\S]*?<\/xdr:twoCellAnchor>/g, m => /CommandButton|a14:compatExt/i.test(m) ? '' : m);
+      zip.file(drawPath, d);
+    }
+    for (const kind of ORDER) {
+      const list = groups[kind]; if (!list || !list.length) continue;
+      let src = tplByKind[kind], clone = false;
+      if (!src) { const alt = (KIND_FALLBACK[kind] || []).find(k => tplByKind[k]); if (!alt) { notes.push(`ไม่มีชีทแบบ ${KINDS[kind].title} ในแม่แบบ — ไม่ได้ใส่ ${list.length} จอ: ${list.map(s => s.code).join(', ')}`); continue; } src = tplByKind[alt]; clone = true; }
+      const heads = list.map(headOf);
+      const label = clone ? KINDS[kind].label : null;
+      const xml0 = await zip.file(src.path).async('string');
+      let { xml, scoreCols } = rebuildSheet(xml0, sst, kind, heads, label);
+      let path = src.path, name = src.name, tag = src.tag;
+      if (clone || made.includes(src)) {
+        path = `xl/worksheets/sheet${nextSheet++}.xml`; name = KINDS[kind].title;
+        xml = xml.replace(/(<sheetPr\b[^>]*?)\s+codeName="[^"]*"/, '$1').replace(/(<pageSetup\b[^>]*?)\s+r:id="[^"]*"/, '$1');
+        let r = await cleanRels(src.path, true);
+        if (r) {
+          const dm = /<Relationship\b[^>]*Type="[^"]*\/drawing"[^>]*Target="([^"]+)"[^>]*\/>/.exec(r);
+          if (dm) {
+            const oldD = 'xl/' + dm[1].replace(/^\.\.\//, ''), newD = `xl/drawings/drawing${nextDraw++}.xml`;
+            zip.file(newD, await zip.file(oldD).async('string'));
+            const dr = zip.file(relsPath(oldD)); if (dr) zip.file(relsPath(newD), await dr.async('string'));
+            await cleanDrawing(newD);
+            r = r.replace(dm[1], '../drawings/' + newD.split('/').pop());
+            ct = ct.replace('</Types>', `<Override PartName="/${newD}" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/></Types>`);
+          }
+          zip.file(relsPath(path), r);
+        }
+        const rid = 'rId' + nextRid++;
+        rels = rels.replace('</Relationships>', `<Relationship Id="${rid}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/${path.split('/').pop()}"/></Relationships>`);
+        ct = ct.replace('</Types>', `<Override PartName="/${path}" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>`);
+        tag = `<sheet name="${xesc(name)}" sheetId="${nextSheetId++}" r:id="${rid}"/>`;
+      } else {
+        const r = await cleanRels(src.path, false); if (r !== null) zip.file(relsPath(src.path), r);
+        const dm = r && /<Relationship\b[^>]*Type="[^"]*\/drawing"[^>]*Target="([^"]+)"/.exec(r);
+        if (dm) await cleanDrawing('xl/' + dm[1].replace(/^\.\.\//, ''));
+        made.push(src);
+      }
+      zip.file(path, xml);
+      keep.push({ tag, name, path });
+      const q = /^[A-Za-z_][\w.]*$/.test(name) ? name : `'${name.replace(/'/g, "''")}'`;
+      list.forEach((s, k) => analysis.push({ media: KINDS[kind].media, name: analysisName(s), ref: `${q}!${scoreCols[k]}10` }));
+    }
+    // Analysis + ชีทอื่นที่ไม่ใช่ชีทจอ (เช่น XXXX) เก็บไว้
+    const ana = tplInfo.sheets.find(s => s.kind === 'ANALYSIS');
+    if (ana) zip.file(ana.path, rebuildAnalysis(await zip.file(ana.path).async('string'), sst, analysis));
+    const others = tplInfo.sheets.filter(s => !s.kind);
+    for (const o of others) if (/^x+$/i.test(o.name.trim())) {   // ชีท XXXX (ที่พักข้อมูลของมาโคร) = ล้างค่าเก่า
+      const f = zip.file(o.path); if (f) zip.file(o.path, (await f.async('string')).replace(/<sheetData>[\s\S]*?<\/sheetData>|<sheetData\/>/, '<sheetData/>').replace(/<dimension\b[^>]*\/>/, '').replace(/<mergeCells[^>]*>[\s\S]*?<\/mergeCells>/, ''));
+    }
+    const finalTags = [...(ana ? [ana.tag] : []), ...keep.map(k => k.tag), ...others.map(s => s.tag)];
+    // ลบชีทจอที่ไม่ได้ใช้
+    for (const sh of tplInfo.sheets) {
+      if (sh.kind === 'ANALYSIS' || !sh.kind || made.includes(sh)) continue;
+      zip.remove(sh.path); zip.remove(relsPath(sh.path));
+      rels = rels.replace(new RegExp(`<Relationship\\b[^>]*Id="${sh.rid}"[^>]*/>`), '');
+      ct = ct.replace(new RegExp(`<Override PartName="/${sh.path.replace(/[.]/g, '\\.')}"[^>]*/>`), '');
+    }
+    for (const sh of tplInfo.sheets) if (made.includes(sh) || sh.kind === 'ANALYSIS' || !sh.kind) { const p = sh.path; const x = zip.file(p); if (x) zip.file(p, (await x.async('string')).replace(/\s+tabSelected="1"/, '')); }
+    wb = wb.replace(/<sheets>[\s\S]*?<\/sheets>/, '<sheets>' + finalTags.join('') + '</sheets>')
+      .replace(/<definedNames>[\s\S]*?<\/definedNames>/, m => { const keepN = (m.match(/<definedName\b[\s\S]*?<\/definedName>/g) || []).filter(d => !/localSheetId=/.test(d) && !/#REF!/.test(d)); return keepN.length ? '<definedNames>' + keepN.join('') + '</definedNames>' : ''; })
+      .replace(/\s+activeTab="\d+"/, '').replace(/\s+firstSheet="\d+"/, '');
+    // calcChain
+    if (zip.file('xl/calcChain.xml')) { zip.remove('xl/calcChain.xml'); rels = rels.replace(/<Relationship\b[^>]*calcChain[^>]*\/>/, ''); ct = ct.replace(/<Override PartName="\/xl\/calcChain\.xml"[^>]*\/>/, ''); }
+    wb = wb.replace(/<calcPr\b([^>]*?)\/>/, (m, a) => `<calcPr${a.replace(/\s+fullCalcOnLoad="[^"]*"/, '')} fullCalcOnLoad="1"/>`);
+    zip.file('xl/workbook.xml', wb); zip.file('xl/_rels/workbook.xml.rels', rels); zip.file('[Content_Types].xml', ct);
+    const blob = await zip.generateAsync({ type: 'uint8array', compression: 'DEFLATE', compressionOptions: { level: 6 }, mimeType: 'application/vnd.ms-excel.sheet.macroEnabled.12' });
+    return { data: blob, notes, sheets: keep.map(k => k.name), count: analysis.length };
+  }
+  return { readMaster, loadTemplate, buildFor, KINDS, ORDER, kindOf, analysisName };
+})();
+if (typeof window !== 'undefined') window.EGEN = EGEN;
+
+/* ----- E · หน้าจอ ----- */
+(() => {
+  const E = { people: [], tpl: null, tplName: '', masterName: '', off: new Set(), busy: false };
+  const esc2 = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const K = EGEN.KINDS;
+  const fileName = p => 'คุณ' + p.name.replace(/[\\/:*?"<>|]/g, '').trim() + '.xlsm';
+  function render() {
+    $('eMaster').innerHTML = E.masterName ? `<span class="chip">${esc2(E.masterName)} <span class="n">${E.people.length} คน · ${E.people.reduce((a, p) => a + p.screens.length, 0)} จอ</span></span>` : '';
+    $('eTpl').innerHTML = E.tpl ? `<span class="chip">${esc2(E.tplName)} <span class="n">${E.tpl.sheets.length} ชีท</span></span><div class="note" style="margin-top:6px">ชีทในแม่แบบ: ${E.tpl.sheets.map(s => esc2(s.name) + (s.kind && s.kind !== 'ANALYSIS' ? '' : '')).join(' · ')}</div>` : '';
+    const has = E.people.length && E.tpl;
+    $('ePlan').innerHTML = !E.people.length ? '<div class="empty">ใส่ไฟล์รายชื่อจอ (ขั้นที่ 1) — แท็บชื่อคน เช่น "เอฟ 22" "โจ้ 22"</div>'
+      : `<div class="ebar"><button type="button" class="refresh" id="eAll">เลือกทุกคน</button><button type="button" class="refresh" id="eNone">ไม่เลือกเลย</button><span class="note">จอในแท็บชื่อไหน ลงใบคนนั้น · ชื่อไฟล์ = คุณ + ชื่อแท็บ</span></div>
+        <div class="egrid">${E.people.map((p, i) => {
+          const g = {}; for (const s of p.screens) if (s.kind) (g[s.kind] = g[s.kind] || []).push(s);
+          const warn = p.screens.filter(s => s.warn);
+          const miss = E.tpl ? EGEN.ORDER.filter(k => g[k] && !E.tpl.sheets.some(s => s.kind === k)) : [];
+          return `<label class="eper${E.off.has(i) ? ' off' : ''}"><div class="eh"><input type="checkbox" data-i="${i}" ${E.off.has(i) ? '' : 'checked'}><b>${esc2(fileName(p))}</b><span class="n">แท็บ "${esc2(p.tab)}" · ${p.screens.length} จอ</span></div>
+            <div class="ek">${EGEN.ORDER.filter(k => g[k]).map(k => `<span class="chip" title="${esc2(g[k].map(s => s.key).join(', '))}">${esc2(K[k].title)} <span class="n">${g[k].length}</span></span>`).join('')}</div>
+            ${miss.length ? `<div class="note">แม่แบบไม่มีชีท ${miss.map(k => esc2(K[k].title)).join(', ')} → สร้างจากชีทแบบเดียวกันในแม่แบบ</div>` : ''}
+            ${warn.length ? `<ul class="ew">${warn.map(s => `<li><b>${esc2(s.code)}</b> ${esc2(s.loc)} — ${esc2(s.warn)}</li>`).join('')}</ul>` : ''}</label>`;
+        }).join('')}</div>`;
+    const n = E.people.filter((p, i) => !E.off.has(i)).length;
+    $('eGo').disabled = !has || !n || E.busy; $('eGo').textContent = has ? `สร้างใบเปล่า ${n} ใบ` : 'ใส่ไฟล์รายชื่อจอ + ใบเปล่าแม่แบบก่อน';
+    $('ePlan').querySelectorAll('input[data-i]').forEach(x => x.addEventListener('change', () => { const i = +x.dataset.i; if (x.checked) E.off.delete(i); else E.off.add(i); render(); }));
+    const a = $('eAll'), z = $('eNone');
+    if (a) a.onclick = () => { E.off.clear(); render(); };
+    if (z) z.onclick = () => { E.people.forEach((p, i) => E.off.add(i)); render(); };
+  }
+  async function addFiles(files) {
+    for (const f of files) {
+      if (/^~\$/.test(f.name)) continue;
+      try {
+        const buf = await f.arrayBuffer();
+        if (/\.xlsm$/i.test(f.name)) { E.tpl = await EGEN.loadTemplate(buf); E.tplName = f.name; }
+        else if (/\.xlsx$/i.test(f.name)) { const ppl = await EGEN.readMaster(buf, f.name); if (!ppl.length) throw new Error('ไม่พบแท็บชื่อคน (เช่น "เอฟ 22") ที่มีหัวตาราง Code / Location / New package'); E.people = ppl; E.masterName = f.name; E.off.clear(); }
+        $('eMsg').innerHTML = '';
+      } catch (e) { $('eMsg').innerHTML = `<div class="err">อ่าน ${esc2(f.name)} ไม่ได้: ${esc2(e.message)}</div>`; }
+    }
+    render();
+  }
+  const pick = (accept, multi) => new Promise(res => { const i = document.createElement('input'); i.type = 'file'; i.accept = accept; i.multiple = multi; i.onchange = () => res([...i.files]); i.click(); });
+  $('eBtnMaster').onclick = async () => addFiles(await pick('.xlsx', false));
+  $('eBtnTpl').onclick = async () => addFiles(await pick('.xlsm', false));
+  for (const id of ['eDrop1', 'eDrop2']) {
+    const z = $(id);
+    z.addEventListener('dragover', e => { e.preventDefault(); z.classList.add('over'); });
+    z.addEventListener('dragleave', () => z.classList.remove('over'));
+    z.addEventListener('drop', e => { e.preventDefault(); z.classList.remove('over'); addFiles([...e.dataTransfer.files]); });
+  }
+  $('eGo').onclick = async () => {
+    const list = E.people.filter((p, i) => !E.off.has(i)); if (!list.length || !E.tpl) return;
+    let dir = null;
+    if (window.showDirectoryPicker) try { dir = await window.showDirectoryPicker({ mode: 'readwrite', id: 'ep2-blank' }); } catch (e) { return; }
+    E.busy = true; render();
+    const done = [], notes = [];
+    for (let k = 0; k < list.length; k++) {
+      const p = list[k];
+      $('eMsg').innerHTML = `<div class="ldcard"><div class="in"><span class="t">กำลังสร้าง… ${k + 1}/${list.length}</span><div class="pbar"><i></i></div><span class="s">${esc2(fileName(p))}</span></div></div>`;
+      try {
+        const r = await EGEN.buildFor(E.tpl, p);
+        let name = fileName(p);
+        if (dir) {
+          const exists = async n => { try { await dir.getFileHandle(n); return true; } catch (e) { return false; } };
+          for (let q = 2; await exists(name); q++) name = fileName(p).replace(/\.xlsm$/, ` (${q}).xlsm`);
+          const h = await dir.getFileHandle(name, { create: true }); const w = await h.createWritable(); await w.write(r.data); await w.close();
+        } else {
+          const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([r.data], { type: 'application/vnd.ms-excel.sheet.macroEnabled.12' })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+        }
+        done.push(`${name} (${r.count} จอ · ${r.sheets.length} ชีท)`);
+        for (const n of r.notes) notes.push(`${fileName(p)}: ${n}`);
+      } catch (e) { notes.push(`${fileName(p)}: สร้างไม่สำเร็จ — ${e.message}`); }
+    }
+    E.busy = false; render();
+    $('eMsg').innerHTML = `<div class="eok"><b>สร้างใบเปล่าแล้ว ${done.length} ใบ${dir ? ' ในโฟลเดอร์ "' + esc2(dir.name) + '"' : ''}</b><ul>${done.map(x => `<li>${esc2(x)}</li>`).join('')}</ul>${notes.length ? `<div class="err"><ul>${notes.map(x => `<li>${esc2(x)}</li>`).join('')}</ul></div>` : ''}<p class="note">ใบใหม่ไม่มีปุ่ม Add / Send · เปิดใน Excel แล้วตรวจหัวจอก่อนใช้งาน</p></div>`;
+  };
+  render();
+})();
+
 </script>
 </body>
 </html>
