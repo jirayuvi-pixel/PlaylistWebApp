@@ -435,7 +435,7 @@ body[data-app="E"]{--accent:var(--tab-e)}
 </head>
 <body>
 <header class="top"><div class="cells" aria-hidden="true"></div><div class="in">
-  <span class="brand">PLAN.<b>B</b> Playlist</span><span class="ep">EP.2 · v2.34</span>
+  <span class="brand">PLAN.<b>B</b> Playlist</span><span class="ep">EP.2 · v2.35</span>
   <span class="sub" id="appSub">จัดรายการสื่อออนไลน์</span>
   <nav class="apptabs" id="appTabs"><button data-app="A" class="on"><i class="dot"></i>A · จัดรายการ</button><button data-app="B"><i class="dot"></i>B · สร้างโฟลเดอร์</button><button data-app="C"><i class="dot"></i>C · เติมคะแนน</button><button data-app="D"><i class="dot"></i>D · คะแนนฟรี</button><button data-app="E"><i class="dot"></i>E · สร้างใบเปล่า</button></nav>
   <button type="button" class="npbtn" id="npBtn" title="ดูว่าเวอร์ชันนี้อัพเดทอะไรใหม่">📝 NotePatch <span class="npv" id="npVer"></span></button>
@@ -3625,8 +3625,9 @@ window.__freeDbg = { F, ckBlocks, packOfSheet, planWrites };
 
 
 // ===== v1.89 NotePatch (มุมขวาบน + เด้งตอนเปิดเว็บ) =====
-const APP_VER = '2.34';
+const APP_VER = '2.35';
 const PATCH_NOTES = [
+  { v: '2.35', tab: 'E', items: ['ปุ่ม ✕ เอาไฟล์รายชื่อจอ / ใบแม่แบบออก (เลือกไฟล์ใหม่ได้)', 'เรียงแท็บในใบที่สร้าง: Analysis · PBTV40 BLUE · PBTV40 RED · PBTV80 BLUE · PBTV80 RED · Spare · BANGKOK_JAM1 · BANGKOK_JAM2_R · BANGKOK_JAM2_B · CITY TV 25 · LEDMETRO · (Bravo / Signature / BASE) · xxx'] },
   { v: '2.34', tab: 'E', items: ['แก้: ชีท Analysis ไม่เปลี่ยนรายชื่อจอเมื่อแม่แบบมีหัวตารางไม่ได้อยู่แถว 1 (เช่นใบคุณโอปอ หัวตารางแถว 13) → ตอนนี้หาหัวตาราง "รายชื่อจอ" เอง แล้วเขียนรายชื่อจอของคนนั้นแทนทั้งหมด', 'ชื่อสื่อจอใน Analysis (เช่น Pic @ Plan B TV 80 RED) ใช้ข้อความเดิมของแม่แบบ สีตัวอักษร RED / BLUE ไม่หาย'] },
   { v: '2.33', tab: 'E', items: ['หัวข้อใหม่ E · สร้างใบเปล่า: ใส่ไฟล์รายชื่อจอ (แท็บชื่อคน เช่น "เอฟ 22") + ใบเปล่าแม่แบบ 1 ใบ → ได้ใบเช็ครูป .xlsm ของทุกคน', 'จัดจอลงชีทตาม New package (PBTV 40/80 Blue/Red · BKJ1 · BKJ2 A→_R / B→_B · LEDMETRO · CITY TV 25 · Show DC → Bravo_BKK · ไม่มี package → Spare) เติมรหัสจอ / Format / ชื่อจุด + ชีท Analysis ให้ · ชีทที่ไม่มีจอลบออก', 'ใบใหม่ไม่มีปุ่ม Add / Send (ใส่เพิ่มเองได้)'] },
   { v: '2.32', tab: 'D', items: ['กลุ่มเวอร์ชัน: Finnomena_V1/V2/V3_24Nov26 กับ Finnomena_New_V1/V2/V3_26Nov26 (และ Finnomena_V…_Revise_26Nov26) ทั้ง 15s / 30s — จอไหนมีรูปเรื่องใดเรื่องหนึ่งในกลุ่ม เรื่องอื่นในกลุ่มที่ยังว่างได้คะแนนฟรี (เลขวันสิ้นเดือน) ทั้งเก่า→ใหม่ และใหม่→เก่า', 'เพิ่ม/แก้กลุ่มเองได้: ติ๊ก "เติมกลุ่มเวอร์ชัน" แล้วกด "แก้กลุ่ม" (1 บรรทัด = 1 กลุ่ม ชื่อคั่นด้วย , ใช้ * แทนส่วนที่ต่างกันได้)'] },
@@ -4107,7 +4108,7 @@ const EGEN = (() => {
         made.push(src);
       }
       zip.file(path, xml);
-      keep.push({ tag, name, path });
+      keep.push({ tag, name, path, kind });
       const q = /^[A-Za-z_][\w.]*$/.test(name) ? name : `'${name.replace(/'/g, "''")}'`;
       list.forEach((s, k) => analysis.push({ media: KINDS[kind].media, name: analysisName(s), ref: `${q}!${scoreCols[k]}10` }));
     }
@@ -4118,6 +4119,9 @@ const EGEN = (() => {
     for (const o of others) if (/^x+$/i.test(o.name.trim())) {   // ชีท XXXX (ที่พักข้อมูลของมาโคร) = ล้างค่าเก่า
       const f = zip.file(o.path); if (f) zip.file(o.path, (await f.async('string')).replace(/<sheetData>[\s\S]*?<\/sheetData>|<sheetData\/>/, '<sheetData/>').replace(/<dimension\b[^>]*\/>/, '').replace(/<mergeCells[^>]*>[\s\S]*?<\/mergeCells>/, ''));
     }
+    // v2.35 ลำดับแท็บ: Analysis · PBTV40 BLUE · PBTV40 RED · PBTV80 BLUE · PBTV80 RED · Spare · BKJ1 · BKJ2_R · BKJ2_B · CITY · LEDMETRO · … · xxx
+    const TAB_ORDER = ['P40B', 'P40R', 'P80B', 'P80R', 'SPARE', 'BKJ1', 'BKJ2A', 'BKJ2B', 'CITY', 'METRO', 'LA', 'BRAVO', 'SIG', 'BASE', 'DUSIT'];
+    keep.sort((a, b) => TAB_ORDER.indexOf(a.kind) - TAB_ORDER.indexOf(b.kind));
     const finalTags = [...(ana ? [ana.tag] : []), ...keep.map(k => k.tag), ...others.map(s => s.tag)];
     // ลบชีทจอที่ไม่ได้ใช้
     for (const sh of tplInfo.sheets) {
@@ -4148,8 +4152,8 @@ if (typeof window !== 'undefined') window.EGEN = EGEN;
   const K = EGEN.KINDS;
   const fileName = p => 'คุณ' + p.name.replace(/[\\/:*?"<>|]/g, '').trim() + '.xlsm';
   function render() {
-    $('eMaster').innerHTML = E.masterName ? `<span class="chip">${esc2(E.masterName)} <span class="n">${E.people.length} คน · ${E.people.reduce((a, p) => a + p.screens.length, 0)} จอ</span></span>` : '';
-    $('eTpl').innerHTML = E.tpl ? `<span class="chip">${esc2(E.tplName)} <span class="n">${E.tpl.sheets.length} ชีท</span></span><div class="note" style="margin-top:6px">ชีทในแม่แบบ: ${E.tpl.sheets.map(s => esc2(s.name) + (s.kind && s.kind !== 'ANALYSIS' ? '' : '')).join(' · ')}</div>` : '';
+    $('eMaster').innerHTML = E.masterName ? `<span class="chip">${esc2(E.masterName)} <span class="n">${E.people.length} คน · ${E.people.reduce((a, p) => a + p.screens.length, 0)} จอ</span><span class="rmck" id="eRmMaster" title="เอาไฟล์รายชื่อจอออก">✕</span></span>` : '';
+    $('eTpl').innerHTML = E.tpl ? `<span class="chip">${esc2(E.tplName)} <span class="n">${E.tpl.sheets.length} ชีท</span><span class="rmck" id="eRmTpl" title="เอาใบแม่แบบออก">✕</span></span><div class="note" style="margin-top:6px">ชีทในแม่แบบ: ${E.tpl.sheets.map(s => esc2(s.name) + (s.kind && s.kind !== 'ANALYSIS' ? '' : '')).join(' · ')}</div>` : '';
     const has = E.people.length && E.tpl;
     $('ePlan').innerHTML = !E.people.length ? '<div class="empty">ใส่ไฟล์รายชื่อจอ (ขั้นที่ 1) — แท็บชื่อคน เช่น "เอฟ 22" "โจ้ 22"</div>'
       : `<div class="ebar"><button type="button" class="refresh" id="eAll">เลือกทุกคน</button><button type="button" class="refresh" id="eNone">ไม่เลือกเลย</button><span class="note">จอในแท็บชื่อไหน ลงใบคนนั้น · ชื่อไฟล์ = คุณ + ชื่อแท็บ</span></div>
@@ -4165,6 +4169,9 @@ if (typeof window !== 'undefined') window.EGEN = EGEN;
     const n = E.people.filter((p, i) => !E.off.has(i)).length;
     $('eGo').disabled = !has || !n || E.busy; $('eGo').textContent = has ? `สร้างใบเปล่า ${n} ใบ` : 'ใส่ไฟล์รายชื่อจอ + ใบเปล่าแม่แบบก่อน';
     $('ePlan').querySelectorAll('input[data-i]').forEach(x => x.addEventListener('change', () => { const i = +x.dataset.i; if (x.checked) E.off.delete(i); else E.off.add(i); render(); }));
+    const rm1 = $('eRmMaster'), rm2 = $('eRmTpl');
+    if (rm1) rm1.onclick = () => { E.people = []; E.masterName = ''; E.off.clear(); $('eMsg').innerHTML = ''; render(); };
+    if (rm2) rm2.onclick = () => { E.tpl = null; E.tplName = ''; $('eMsg').innerHTML = ''; render(); };
     const a = $('eAll'), z = $('eNone');
     if (a) a.onclick = () => { E.off.clear(); render(); };
     if (z) z.onclick = () => { E.people.forEach((p, i) => E.off.add(i)); render(); };
