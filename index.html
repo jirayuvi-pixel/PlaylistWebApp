@@ -436,7 +436,7 @@ body[data-app="E"]{--accent:var(--tab-e)}
 </head>
 <body>
 <header class="top"><div class="cells" aria-hidden="true"></div><div class="in">
-  <span class="brand">PLAN.<b>B</b> Playlist</span><span class="ep">EP.2 · v2.50</span>
+  <span class="brand">PLAN.<b>B</b> Playlist</span><span class="ep">EP.2 · v2.53</span>
   <span class="sub" id="appSub">จัดรายการสื่อออนไลน์</span>
   <nav class="apptabs" id="appTabs"><button data-app="A" class="on"><i class="dot"></i>A · จัดรายการ</button><button data-app="B"><i class="dot"></i>B · สร้างโฟลเดอร์</button><button data-app="C"><i class="dot"></i>C · เติมคะแนน</button><button data-app="D"><i class="dot"></i>D · คะแนนฟรี</button><button data-app="E"><i class="dot"></i>E · สร้างใบเปล่า</button></nav>
   <button type="button" class="npbtn" id="npBtn" title="ดูว่าเวอร์ชันนี้อัพเดทอะไรใหม่">📝 NotePatch <span class="npv" id="npVer"></span></button>
@@ -672,6 +672,8 @@ const FAMILIES = [
     screen: c => 'BKJ2-' + pad2(c), strip: /^BKJ\d?_/i },
   { id: 'metro', test: /METRO/i, kind: 'daily', file: /Metro/i, sheet: /./ },
   { id: 'la', test: /LA\s*_?\s*PLAN\s*_?\s*B/i, file: /LA\s*_?\s*PlanB/i, sheet: /./ },
+  // v2.53 Twin Tube (จอ Twin Tube ในแท็บ Signature Max) ← แท็บ Twin Tube ในไฟล์ Show DC · หมายเหตุใช้ตัวย่อ TWT / Twintube
+  { id: 'twintube', test: /TWIN\s*_?\s*TUBE/i, file: /./, sheet: /^\s*Twin\s*_?\s*Tube\s*$/i, here: /TWT|TWIN\s*_?\s*TUBE/i },
   { id: 'dusit', test: /DUSIT/i, file: /./, sheet: /Dusit/i },
   // v1.81 Prudential Sathorn (แท็บ PrudentialSathorn ในไฟล์ Show DC) — ดูหมายเหตุ "ออนเฉพาะ … / ยกเว้น …" ว่าจอนี้อยู่ในรายชื่อไหม
   { id: 'prudential', test: /PRUDENTIAL|SATHORN|สาทร|สาธร/i, file: /./, sheet: /Prudential/i, here: /prudential|สาทร|สาธร/i },
@@ -828,7 +830,7 @@ async function detectSources(book) {
       const find = p => row.findIndex(v => typeof v === 'string' && p.test(v.trim()));
       const ix = { note: find(/^(หมายเหตุ|ข้อมูลการออน)/), name: ni, type: ti, status: find(/^สถานะ\s*spot/), only: find(/^เฉพาะ/), exc: find(/^ยกเว้น/), nopb: find(/^No\.PB/), comp: find(/^ชื่อบริษัท/) };
       const items = [], drop = new Set();
-      const dropRed = /Dusit|Prudential/i.test(sh.name);   // v1.83 Dusit Central Park / v1.84 PrudentialSathorn: พื้นหลังสีแดง / ดำ = ไม่ใส่ (และลบออกจากใบเช็ค)
+      const dropRed = /Dusit|Prudential|Twin\s*Tube/i.test(sh.name);   // v2.53 + Twin Tube   // v1.83 Dusit Central Park / v1.84 PrudentialSathorn: พื้นหลังสีแดง / ดำ = ไม่ใส่ (และลบออกจากใบเช็ค)
       for (let rr = r + 1; rr < rows.length; rr++) {
         const rw = rows[rr] || [];
         if (rw.slice(0, 6).some(v => typeof v === 'string' && v.includes('รายการปลด')) || rw[ni] === 'หนังโฆษณา') break;
@@ -913,6 +915,7 @@ function codeLike(v) {
   if (/^LA\s*_?\s*PLAN\s*_?\s*B(\s*_?\s*\S.{0,20})?$/i.test(s)) return s;   // จอ LA PlanB มุมใกล้ / มุมไกล / 1 / 2
   if (/^(PRUDENTIAL|SATHORN)(\s*_?\s*\S.{0,30})?$/i.test(s)) return s;   // v1.81 จอ Prudential Sathorn
   if (/^SHOW\s*_?\s*DC(\s*_?\s*[A-Z])?$/i.test(s)) return s;   // v2.29 จอ Bravo BKK "Show DC A / B / C" (แท็บ Bravo_BKK)
+  if (/^TWIN\s*_?\s*TUBE$/i.test(s)) return s;   // v2.53 จอ Twin Tube (แท็บ Signature Max)
   if (/^THE\s*PRIME\s*9$/i.test(s)) return s;   // v2.11 จอ The Prime 9 (PR9 · EkamaiExpressway) แท็บ PBTV_80Blue
   if (/^DUSIT(\s*_?\s*\S.{0,24})?$/i.test(s) && !/PARK\s*$/i.test(s)) return s;   // v1.78 จอ Dusit Central Park (ใบเช็คกลุ่ม 5: "Dusit Central")
   return null;
@@ -984,6 +987,17 @@ async function parseChecksheet(book) {
     if (/^(Analysis|xxx)$/i.test(sh.name.trim())) continue;   // หน้าสรุป ไม่ต้องแตะ
     const rows = await book.rows(sh.name);
     // v2.42 แท็บ Dusit Central Park (ใบคุณออฟ): ช่องรหัสจอเขียน "Dusit Central Park" เหมือนป้ายด้านซ้าย → ป้าย = ช่องซ้ายสุด ช่องอื่นนับเป็นรหัสจอ "Dusit Central"
+    // v2.53 แท็บ Signature Max: ป้าย "Twin Tube" ที่ช่องชื่อหนัง = ป้าย (ไม่ใช่รหัสจอ) · ถ้าช่องรหัสจอว่าง (ใบคุณเต๋า) ใส่ "Twin Tube" ให้เป็นรหัสจอ
+    if (/SIGNATURE/i.test(sh.name)) {
+      const L = new Set(); for (let r = 4; r < Math.min(rows.length, 11); r++) (rows[r] || []).forEach((v, c) => { if (typeof v === 'string' && /^(จำนวนสินค้า|ผลวิเคราะห์)/.test(v.trim())) L.add(c); });
+      for (let r = 8; r < Math.min(rows.length, 16); r++) { const rw = rows[r]; if (!rw) continue;
+        for (const c of L) if (typeof rw[c] === 'string' && /^\s*twin\s*_?\s*tube\s*$/i.test(rw[c])) {
+          rows[r] = rows[r].slice(); rows[r][c] = rw[c].trim() + ' (Signature)';
+          let has = false; for (let k = r; k < Math.min(rows.length, r + 5); k++) if (rows[k] && typeof rows[k][c + 1] === 'string' && /^\s*twin\s*_?\s*tube\s*$/i.test(rows[k][c + 1])) has = true;
+          if (!has) rows[r][c + 1] = 'Twin Tube';
+        }
+      }
+    }
     if (/DUSIT/i.test(sh.name)) for (let r = 8; r < Math.min(rows.length, 16); r++) {
       const rw = rows[r]; if (!rw) continue;
       const cs = rw.map((v, c) => typeof v === 'string' && /^\s*dusit/i.test(v) ? c : -1).filter(c => c >= 0);
@@ -3639,8 +3653,11 @@ window.__freeDbg = { F, ckBlocks, packOfSheet, planWrites };
 
 
 // ===== v1.89 NotePatch (มุมขวาบน + เด้งตอนเปิดเว็บ) =====
-const APP_VER = '2.50';
+const APP_VER = '2.53';
 const PATCH_NOTES = [
+  { v: '2.53', tab: 'A', items: ['เพิ่ม Twin Tube: จอ Twin Tube ในแท็บ Signature Max (ใบคุณเต๋า / คุณเอกพล) ใช้รายการจากแท็บ Twin Tube ในไฟล์ Show DC อัตโนมัติ', 'อ่านหมายเหตุ TWT / Twintube: "เฉพาะ TWT" = ใส่ · "เฉพาะ SDC" / "ออนทุกจอ ยกเว้น SDC / TWT" / "ออนเฉพาะ SDC / EXT / PJ / AOT / BIGY / BASE จออื่นไม่มีไฟล์" = ไม่ใส่ · แถวสีแดง = ไม่ใส่ (เหมือน Prudential)'] },
+  { v: '2.52', tab: 'E', items: ['แก้: บางใบ (เช่นคุณเอกพล / คุณเฟิร์ส) เปิดใน Excel แล้วขึ้น "We found a problem with some content" — ความกว้างคอลัมน์ในชีทจอซ้อนกัน / เกินคอลัมน์สุดท้ายของ Excel → จัดช่วงคอลัมน์ใหม่ไม่ให้ซ้อน · ตัดช่องผสานช่องเดียว (E12) ที่ทำให้ Excel ฟ้อง'] },
+  { v: '2.51', tab: 'E', items: ['Signature Max: ใช้ชื่อจุดแบบใบคุณเต๋า — Twin Tube+ → "Twin Tube" (TWT) · DGT-A1004 → "So Bangkok - Rama 4" (SOV) ทั้งในชีท Signature Max และหน้า Analysis (ใบคุณเอกพลเดิมเป็น Sathorn Saint Louise)', 'แม่แบบ Signature แบบใบคุณเต๋า (ไม่มีแถวรหัสจอ ชื่อจุดอยู่ที่ป้าย) เขียนหัวจอได้ถูก'] },
   { v: '2.50', tab: 'E', items: ['แก้: หน้า Analysis ของใบที่ใช้แม่แบบคุณโจ้ (เช่นใบคุณเบนซ์) ช่องรายชื่อจอกลายเป็น Online และช่องคะแนนกลายเป็นชื่อจอ (หัวคอลัมน์ในแม่แบบเขียนไม่ตรงข้อมูล) → ยึดข้อมูลในแถวจริงก่อน'] },
   { v: '2.49', tab: 'E', items: ['แก้: แม่แบบที่ป้าย "จำนวนสินค้า" แถว 6 หายบางจอ (ใบคุณเบนซ์ PBTV_80Blue) → จอเก่าของแม่แบบค้างต่อท้ายชีท ทำให้ไม่เรียงและรายการซ้ำ · ตอนนี้ดูป้ายแถว 6–10 รวมกันเพื่อหาจอทั้งหมดของแม่แบบ'] },
   { v: '2.48', tab: 'E', items: ['หน้า Analysis: จอ CITY TV (ID-xx) เขียนชื่อสื่อ "Pic @ City TV" (เดิมใบคุณเบนซ์ได้ "Pic @ Other" ตามแม่แบบเก่า) · ชื่อสื่อในแม่แบบที่ไม่ตรงชนิดจอจะไม่ถูกนำมาใช้'] },
@@ -3827,6 +3844,9 @@ const EGEN = (() => {
     DUSIT: { title: 'Dusit Central Park', label: 'Dusit Central Park', media: 'Pic @ Dusit Central Park' },
   };
   const ORDER = ['P80R', 'P80B', 'P40R', 'P40B', 'SPARE', 'NATION', 'BKJ1', 'BKJ2A', 'BKJ2B', 'CITY', 'METRO', 'LA', 'BRAVO', 'SIG', 'BASE', 'DUSIT', 'RAMA9'];
+  const SIG_LIST = [[/twin\s*tube/i, 'Twin Tube', 'TWT'], [/so\s*bangkok/i, 'So Bangkok - Rama 4', 'SOV'], [/sathorn|saint\s*louis/i, 'Sathorn Saint Louise', ''], [/exchange/i, 'Exchange Tower', ''],
+    [/narong/i, 'At Narong - Interchange', ''], [/ploenchit|เพลินจิต/i, 'Ploenchit - Interchange', ''], [/big\s*y/i, 'The Big Y', ''], [/air\s*travel/i, 'Air Traveller Gateway', '']];
+  const sigSiteOf = t => { const h = SIG_LIST.find(([re]) => re.test(String(t || ''))); return h ? { name: h[1], tag: h[2] } : null; };
   function kindOf(s) {
     const c = s.code.toUpperCase().replace(/\s+/g, ''), p = s.pkg.toUpperCase().replace(/\s+/g, '');
     let m;
@@ -3838,7 +3858,10 @@ const EGEN = (() => {
     if (/CITY/.test(p)) return { kind: 'CITY', key: /^ID-?(\d+)/.test(c) ? 'ID-' + pad(/^ID-?(\d+)/.exec(c)[1], 2) : s.code.trim() };   // v2.36 DGT179 แพ็ค CITY TV 25
     if (/^SHOWDC/.test(c)) { const z = /zone\s*_?([A-Z])\b/i.exec(s.loc) || /([A-Z])\s*$/i.exec(s.loc); return { kind: 'BRAVO', key: z ? z[1].toUpperCase() : '?', warn: z ? '' : 'อ่าน Zone ไม่ได้' }; }
     if (/^BASE$/.test(c) || (/SIG|SAGNATURE/.test(p) && /^BASE$/i.test(s.fmt))) { const z = /([A-C])\s*[-–]\s*([A-C])/i.exec(s.loc); return { kind: 'BASE', key: z ? `BASE ${z[1].toUpperCase()}-${z[2].toUpperCase()}` : 'BASE', warn: z ? '' : 'อ่านจอ BASE (A-B / B-C) ไม่ได้' }; }
-    if (/SIG|SAGNATURE/.test(p)) return { kind: 'SIG', key: /^DGT/.test(c) ? s.code.trim() : (s.loc || s.code).trim() };
+    if (/SIG|SAGNATURE/.test(p)) {   // v2.51 Signature Max: ใช้ชื่อจุด (Twin Tube+ → Twin Tube · DGT-A1004 → So Bangkok - Rama 4) แบบใบคุณเต๋า
+      const site = sigSiteOf(s.code) || sigSiteOf(s.loc);
+      return site ? { kind: 'SIG', key: site.name, site } : { kind: 'SIG', key: /^DGT/.test(c) ? s.code.trim() : (s.loc || s.code).trim() };
+    }
     if (/^RAMA9/.test(c)) return { kind: 'RAMA9', key: 'Rama9 Connect' };
     if (/^DUSIT/.test(c)) return { kind: 'DUSIT', key: 'Dusit Central Park' };
     const dgt = s.code.trim().replace(/^(DGT[-\w]*\d+)\s+([AB])$/i, '$1-$2');      // "DGT251 B" → "DGT251-B"
@@ -3879,12 +3902,14 @@ const EGEN = (() => {
     if (k === 'BKJ2A' || k === 'BKJ2B') return `BKJ2_${s.key} @ ${loc} (${k === 'BKJ2B' ? 'B' : 'R'})`;
     if (k === 'METRO') return `METRO_${s.key} @ ${loc}`;
     if (k === 'BRAVO') return `Bravo BKK ${s.key} @ ${loc}`;
+    if (k === 'SIG' && s.site) return s.site.name;
     if (k === 'LA') return 'La PlanB ' + (/(\d+)/.exec(s.key) || ['', s.key])[1];
     if (k === 'CITY' && /^DGT/i.test(s.key)) return [s.key, loc, fmtTag(s.fmt)].filter(Boolean).join(' ');
     return [s.key, loc].filter(Boolean).join(' ');
   }
   // ค่าที่เขียนหัวจอ: รหัสจอ / Format / ชื่อจุด
   function headOf(s) {
+    if (s.kind === 'SIG' && s.site) return { code: s.site.name, fmt: s.site.tag ? '(' + s.site.tag + ')' : fmtTag(/[A-Za-z]/.test(s.fmt) && !/bangkok|twin/i.test(s.fmt) ? s.fmt : ''), loc: s.site.name, label: s.site.name };
     if (KINDS[s.kind] && KINDS[s.kind].custom) return { code: s.key, fmt: KINDS[s.kind].block ? fmtTag(s.fmt) : '', loc: s.loc };
     if (s.kind === 'BRAVO') return { code: s.key, fmt: '', loc: 'Show DC ' + s.key };
     if (s.kind === 'LA') { const n = +(/(\d+)/.exec(s.key) || [0, 0])[1]; return { code: s.key, fmt: '', loc: s.key, label: n === 1 ? 'LA PlanB ใกล้' : n === 2 ? 'LA PlanB ไกล' : 'LA PlanB ' + n }; }
@@ -3980,7 +4005,10 @@ const EGEN = (() => {
     const labTxt = r => { const x = row(r); const c = x && x.cells.find(q => q.col === nameCol); return c ? textOf(c, sst).trim() : ''; };
     let pctRow = 10; for (let r = 6; r <= 14; r++) if (/^ผลวิเคราะห์/.test(labTxt(r))) { pctRow = r; break; }
     const dataRow = pctRow + 12, labRow = pctRow + 1;
-    let codeRow = [pctRow + 1, pctRow + 2, pctRow + 3].find(r => txt(r) && !/^PBTV|^BANGKOK|^CITY|^THE CITY|^METRO\s*LED|^LEDMETRO$/i.test(txt(r))) || (isBlock ? pctRow + 2 : pctRow + 1);
+    const fmtCand = [pctRow + 1, pctRow + 2, pctRow + 3, pctRow + 4].find(r => /^\(.*\)$/.test(txt(r)));   // รหัสจอต้องอยู่เหนือแถว Format
+    let codeRow = [pctRow + 1, pctRow + 2, pctRow + 3].find(r => (!fmtCand || r < fmtCand) && txt(r) && !/^\(.*\)$/.test(txt(r)) && !/^PBTV|^BANGKOK|^CITY|^THE CITY|^METRO\s*LED|^LEDMETRO$/i.test(txt(r)));
+    let noCode = false;
+    if (!codeRow) { if (/^\(.*\)$/.test(txt(pctRow + 1)) || /^\(.*\)$/.test(txt(pctRow + 2))) { noCode = true; codeRow = pctRow + (/^\(.*\)$/.test(txt(pctRow + 1)) ? 0 : 1); } else codeRow = isBlock ? pctRow + 2 : pctRow + 1; }   // ใบคุณเต๋า Signature: ไม่มีแถวรหัสจอ (ชื่อจุดอยู่ที่ป้าย)
     let fmtRow = 0, locRow = 0;
     for (let r = codeRow + 1; r <= pctRow + 6; r++) { const t = txt(r); if (!t) continue; if (/^\(.*\)$/.test(t)) { if (!fmtRow) fmtRow = r; } else if (!locRow) locRow = r; }
     if (isBlock && !fmtRow) fmtRow = codeRow + 1;
@@ -3991,7 +4019,7 @@ const EGEN = (() => {
     const want = new Map();   // "r|col" → text
     heads.forEach((h, k) => {
       const col = sc + k * stride;
-      want.set(codeRow + '|' + col, codeOf(h.code));
+      if (!noCode) want.set(codeRow + '|' + col, codeOf(h.code));
       if (fmtRow) want.set(fmtRow + '|' + col, h.fmt);
       want.set(locRow + '|' + col, h.loc);
     });
@@ -4009,7 +4037,7 @@ const EGEN = (() => {
         const key = rw.r + '|' + nc;
         if (want.has(key)) { setText(x, want.get(key)); want.delete(key); }
         if (rw.r === labRow && isBlock && k >= 0 && nc === nameCol + k * stride && (heads[k].label || label)) setText(x, heads[k].label || label);
-        else if (label && rw.r === labRow && !isBlock && nc === nameCol) setText(x, label);
+        else if (rw.r === labRow && !isBlock && nc === nameCol && (label || (heads.length === 1 && heads[0].label))) setText(x, label || heads[0].label);
         else if (kind === 'BKJ2A' && rw.r === labRow && nc === nameCol && /_\s*A\s*$/.test(textOf(x, sst))) {   // v2.40 ป้าย "BANGKOK JAM2_A" → "_R" (คงสีตัวอักษร)
           const v = /\bt="s"/.test(x.attrs) && /<v>(\d+)<\/v>/.exec(x.inner), raw = v && sstRaw ? sstRaw[+v[1]] : null;
           if (raw) { x.attrs = x.attrs.replace(/\s+t="[^"]*"/, '') + ' t="inlineStr"'; x.inner = '<is>' + raw.replace(/A(\s*)<\/t>(?![\s\S]*<\/t>)/, 'R$1</t>') + '</is>'; }
@@ -4025,14 +4053,19 @@ const EGEN = (() => {
     }
     let head = xml.slice(0, i0), tail = xml.slice(i1 + '</sheetData>'.length);
     // คอลัมน์ (ความกว้าง)
+    // v2.52 ความกว้างคอลัมน์: ช่วงก่อน/หลังจอเลื่อนเป็นช่วง (ไม่แตกทีละคอลัมน์) · ไม่ให้ช่วงซ้อนกัน / เกินคอลัมน์ XFD (Excel ฟ้อง "found a problem")
     head = head.replace(/<cols>([\s\S]*?)<\/cols>/, (m, inner) => {
-      const per = new Map();
+      const segs = [], put = (a, lo, hi) => { lo = Math.max(1, lo); hi = Math.min(16384, hi); if (lo <= hi) segs.push({ lo, hi, a }); };
       for (const cm of inner.matchAll(/<col\b([^>]*?)\/>/g)) {
         const a = cm[1], mn = +/min="(\d+)"/.exec(a)[1], mx = +/max="(\d+)"/.exec(a)[1];
-        for (let c = mn; c <= Math.min(mx, 400); c++) for (const [nc] of mapCol(c)) per.set(nc, a.replace(/min="\d+"/, `min="${nc}"`).replace(/max="\d+"/, `max="${nc}"`));
-        if (mx > 400) per.set(mx + delta, a.replace(/min="\d+"/, `min="${401 + delta}"`).replace(/max="\d+"/, `max="${mx + delta}"`));
+        if (mn < R0) put(a, mn, Math.min(mx, R0 - 1));
+        for (let c = Math.max(mn, R0); c <= Math.min(mx, R1); c++) for (const [nc] of mapCol(c)) put(a, nc, nc);
+        if (mx > R1) put(a, Math.max(mn, R1 + 1) + delta, mx + delta);
       }
-      return '<cols>' + [...per.keys()].sort((a, b) => a - b).map(k => `<col${per.get(k)}/>`).join('') + '</cols>';
+      segs.sort((x, y) => x.lo - y.lo || x.hi - y.hi);
+      const out = []; let last = 0;
+      for (const g of segs) { const lo = Math.max(g.lo, last + 1); if (lo > g.hi) continue; out.push(`<col${g.a.replace(/min="\d+"/, `min="${lo}"`).replace(/max="\d+"/, `max="${g.hi}"`)}/>`); last = g.hi; }
+      return out.length ? '<cols>' + out.join('') + '</cols>' : '';
     });
     head = head.replace(/<dimension\b[^>]*\/>/, '').replace(/\s+tabSelected="1"/, '');
     // ช่องผสาน
@@ -4047,6 +4080,7 @@ const EGEN = (() => {
       else if (in1 && in2 && unitOf(g.c1) === 0 && unitOf(g.c2) === 0) heads.forEach((h, k) => merges.push(refOf(g.c1 + k * stride, g.r1, g.c2 + k * stride, g.r2)));
       else if ((g.c1 < R0 || (in1 && unitOf(g.c1) === 0)) && (g.c2 > R1 || (in2 && unitOf(g.c2) === T - 1))) merges.push(refOf(g.c1, g.r1, g.c2 + delta, g.r2));
     }
+    for (let i = merges.length - 1; i >= 0; i--) if (!/:/.test(merges[i])) merges.splice(i, 1);   // v2.52 ช่องผสานช่องเดียว (E12) = ไม่ถูกต้องใน Excel → ตัดทิ้ง
     tail = tail.replace(/<mergeCells[^>]*>[\s\S]*?<\/mergeCells>/, merges.length ? `<mergeCells count="${merges.length}">${merges.map(r => `<mergeCell ref="${r}"/>`).join('')}</mergeCells>` : '');
     // Conditional formatting: ชื่อหนังซ้ำ (ไฮไลท์) ต่อจอ
     const cfs = tail.match(/<conditionalFormatting\b[\s\S]*?<\/conditionalFormatting>/g) || [];
