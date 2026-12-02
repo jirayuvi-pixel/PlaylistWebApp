@@ -436,7 +436,7 @@ body[data-app="E"]{--accent:var(--tab-e)}
 </head>
 <body>
 <header class="top"><div class="cells" aria-hidden="true"></div><div class="in">
-  <span class="brand">PLAN.<b>B</b> Playlist</span><span class="ep">EP.2 · v2.42</span>
+  <span class="brand">PLAN.<b>B</b> Playlist</span><span class="ep">EP.2 · v2.44</span>
   <span class="sub" id="appSub">จัดรายการสื่อออนไลน์</span>
   <nav class="apptabs" id="appTabs"><button data-app="A" class="on"><i class="dot"></i>A · จัดรายการ</button><button data-app="B"><i class="dot"></i>B · สร้างโฟลเดอร์</button><button data-app="C"><i class="dot"></i>C · เติมคะแนน</button><button data-app="D"><i class="dot"></i>D · คะแนนฟรี</button><button data-app="E"><i class="dot"></i>E · สร้างใบเปล่า</button></nav>
   <button type="button" class="npbtn" id="npBtn" title="ดูว่าเวอร์ชันนี้อัพเดทอะไรใหม่">📝 NotePatch <span class="npv" id="npVer"></span></button>
@@ -3639,8 +3639,10 @@ window.__freeDbg = { F, ckBlocks, packOfSheet, planWrites };
 
 
 // ===== v1.89 NotePatch (มุมขวาบน + เด้งตอนเปิดเว็บ) =====
-const APP_VER = '2.42';
+const APP_VER = '2.44';
 const PATCH_NOTES = [
+  { v: '2.44', tab: 'E', items: ['แม่แบบแบบใบคุณเดฟ (ไม่มีแถว None · หัวจอเริ่มแถว 10 · ข้อมูลเริ่มแถว 21 · รหัส BKJ1_34) ใช้ได้ถูก: หาแถว "ผลวิเคราะห์ข้อมูลงาน(%)" เอง แล้วเขียนรหัสจอ / Format / ชื่อจุดในแถวเดียวกับแม่แบบ · รหัส BKJ / METRO เขียนรูปแบบเดียวกับแม่แบบ', 'หน้า Analysis แบบหัวตาราง PACK · STATUS · NAME · score (ใบคุณเดฟ / ฮัส): ไม่ทับหัวตาราง · ช่อง PACK เขียนชื่อสื่อแบบในแม่แบบ (เช่น Plan B TV 80 Red, Bangkok Jams 2 B) · สูตร score ชี้แถว % ที่ถูก · คงแถวคะแนนเฉลี่ย'] },
+  { v: '2.43', tab: 'E', items: ['แก้: ใบที่สร้างจากแม่แบบคุณโจ้ เปิดใน Excel แล้วขึ้น "We found a problem… Removed Records: Formula" (สูตรแบบ shared ในชีท BANGKOK_JAM1 ถูกคัดลอกซ้ำ) → แปลงเป็นสูตรธรรมดาก่อนคัดลอก'] },
   { v: '2.42', tab: 'A/E', items: ['แก้: แท็บ Dusit Central Park (ใบคุณออฟ) ที่ช่องรหัสจอเขียน "Dusit Central Park" ไม่ถูกจัดรายการ → ตอนนี้ใส่รายการจากแท็บ Dusit Central Park ในไฟล์ Show DC ให้', 'หน้า E: ใบเปล่าแท็บ Dusit เขียนหัวจอ "Dusit Central Park" แบบเดียวกับใบคุณออฟ'] },
   { v: '2.41', tab: 'E', items: ['จำใบเปล่าแม่แบบ (ขั้นที่ 2) และใบเช็คเก่า (ขั้นที่ 3) ไว้ในเบราว์เซอร์ของเครื่องนี้ — เปิดเว็บครั้งหน้าอยู่ครบ ไม่ต้องใส่ใหม่ (ขึ้นคำว่า "จำไว้") · กด ✕ เพื่อลืมใบนั้น · ใส่ไฟล์ชื่อเดิมซ้ำ = แทนที่ใบเก่า'] },
   { v: '2.40', tab: 'E', items: ['ชีท BANGKOK_JAM2_R: ป้าย "BANGKOK JAM2_A" ในแม่แบบ → เปลี่ยนเป็น "BANGKOK JAM2_R" ให้ (สีตัวอักษรเหมือนเดิม) · หน้า Analysis เขียน BKJ2_xx @ … (R)'] },
@@ -3916,6 +3918,22 @@ const EGEN = (() => {
     return f.split(/("[^"]*")/).map((part, i) => i % 2 ? part : part.replace(/(^|[^A-Za-z_\d!.'])(\$?)([A-Z]{1,3})(\$?)(\d+)(?![\d(A-Za-z_])/g,
       (m, pre, d1, col, d2, row) => { const n = map(colNum(col)); return pre + d1 + colStr(n) + d2 + row; })).join('');
   }
+  // สูตร shared: ช่องแม่ <f t="shared" ref=.. si="n">สูตร</f> · ช่องลูก <f t="shared" si="n"/> → แปลงทุกช่องเป็น <f>สูตร</f> (เลื่อนตามตำแหน่ง)
+  function shiftRel(f, dc, dr) {
+    return f.split(/("[^"]*")/).map((part, i) => i % 2 ? part : part.replace(/(^|[^A-Za-z_\d!.'])(\$?)([A-Z]{1,3})(\$?)(\d+)(?![\d(A-Za-z_])/g,
+      (m, pre, d1, col, d2, row) => pre + d1 + (d1 ? col : colStr(colNum(col) + dc)) + d2 + (d2 ? row : String(+row + dr)))).join('');
+  }
+  function unshareFormulas(rows) {
+    const master = {};
+    for (const rw of rows) for (const c of rw.cells) { const m = /<f\b([^>]*)>([\s\S]*?)<\/f>/.exec(c.inner); if (m && /t="shared"/.test(m[1])) { const si = /si="(\d+)"/.exec(m[1]); if (si) master[si[1]] = { f: unx(m[2]), col: c.col, row: rw.r }; } }
+    for (const rw of rows) for (const c of rw.cells) {
+      if (!/<f\b[^>]*t="shared"/.test(c.inner)) continue;
+      const si = (/<f\b[^>]*si="(\d+)"/.exec(c.inner) || [])[1], M = master[si];
+      if (!M) { c.inner = c.inner.replace(/<f\b[^>]*\/>|<f\b[^>]*>[\s\S]*?<\/f>/, ''); continue; }
+      const f = shiftRel(M.f, c.col - M.col, rw.r - M.row).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      c.inner = c.inner.replace(/<f\b[^>]*\/>|<f\b[^>]*>[\s\S]*?<\/f>/, `<f>${f}</f>`);
+    }
+  }
   const parseSst = xml => (xml.match(/<si>[\s\S]*?<\/si>/g) || []).map(si => unx((si.match(/<t[^>]*>([\s\S]*?)<\/t>/g) || []).map(t => t.replace(/<[^>]+>/g, '')).join('')));
 
   // ---------- สร้างชีทจอ (คัดลอกจอแรกของแม่แบบ N ครั้ง) ----------
@@ -3923,6 +3941,7 @@ const EGEN = (() => {
     const i0 = xml.indexOf('<sheetData'), i1 = xml.indexOf('</sheetData>');
     const sdOpen = /<sheetData[^>]*>/.exec(xml.slice(i0))[0];
     const rows = parseRows(xml.slice(i0 + sdOpen.length, i1));
+    unshareFormulas(rows);   // v2.43 สูตรแบบ shared (ใบโจ้) → สูตรธรรมดา ก่อนคัดลอก ไม่งั้น Excel ฟ้อง "Removed Records: Formula"
     const row = r => rows.find(x => x.r === r);
     const r6 = row(6) || { cells: [] };
     const labels = r6.cells.filter(c => { const t = textOf(c, sst).trim(); return t.startsWith('จำนวนสินค้า') && !t.includes('(None)'); }).map(c => c.col);
@@ -3943,12 +3962,22 @@ const EGEN = (() => {
     const fmapFor = k => c => c < R0 ? c : c > R1 ? c + delta : unitOf(c) === 0 ? c + k * stride : c;
     // แถวหัวจอในแม่แบบ: รหัสจอ / Format / ชื่อจุด
     const sc = u0 + scoreOff, txt = r => { const x = row(r); const c = x && x.cells.find(q => q.col === sc); return c ? textOf(c, sst).trim() : ''; };
-    let codeRow = [11, 12, 13].find(r => txt(r) && !/^PBTV|^BANGKOK|^CITY/i.test(txt(r))) || (isBlock ? 12 : 11);
-    const fmtRow = isBlock ? codeRow + 1 : 0, locRow = 14;
+    // v2.44 ตำแหน่งหัวจอดูจากแถว "ผลวิเคราะห์ข้อมูลงาน(%)" (ใบคุณเดฟไม่มีแถว None → หัวจอขึ้นมา 1 แถว: รหัสจอแถว 10 ข้อมูลเริ่มแถว 21)
+    const labTxt = r => { const x = row(r); const c = x && x.cells.find(q => q.col === nameCol); return c ? textOf(c, sst).trim() : ''; };
+    let pctRow = 10; for (let r = 6; r <= 14; r++) if (/^ผลวิเคราะห์/.test(labTxt(r))) { pctRow = r; break; }
+    const dataRow = pctRow + 12, labRow = pctRow + 1;
+    let codeRow = [pctRow + 1, pctRow + 2, pctRow + 3].find(r => txt(r) && !/^PBTV|^BANGKOK|^CITY|^THE CITY|^METRO\s*LED|^LEDMETRO$/i.test(txt(r))) || (isBlock ? pctRow + 2 : pctRow + 1);
+    let fmtRow = 0, locRow = 0;
+    for (let r = codeRow + 1; r <= pctRow + 6; r++) { const t = txt(r); if (!t) continue; if (/^\(.*\)$/.test(t)) { if (!fmtRow) fmtRow = r; } else if (!locRow) locRow = r; }
+    if (isBlock && !fmtRow) fmtRow = codeRow + 1;
+    if (!locRow) locRow = pctRow + 4;
+    // รหัสจอแบบในแม่แบบ: "BKJ1_34" / "METRO_21" (ใบคุณเดฟ) หรือ "34" / "021"
+    const tplCode = txt(codeRow), pre = /^([A-Za-z]+\d?_)(\d+)$/.exec(tplCode), bare = /^(\d+)$/.exec(tplCode);
+    const codeOf = c => { const d = /^\d+$/.test(String(c)) ? String(c) : null; if (!d) return c; if (pre) return pre[1] + String(+d).padStart(pre[2].length, '0'); if (bare) return String(+d).padStart(bare[1].length, '0'); return c; };
     const want = new Map();   // "r|col" → text
     heads.forEach((h, k) => {
       const col = sc + k * stride;
-      want.set(codeRow + '|' + col, h.code);
+      want.set(codeRow + '|' + col, codeOf(h.code));
       if (fmtRow) want.set(fmtRow + '|' + col, h.fmt);
       want.set(locRow + '|' + col, h.loc);
     });
@@ -3959,15 +3988,15 @@ const EGEN = (() => {
         const x = { col: nc, attrs: c.attrs, inner: c.inner };
         if (k >= 0) {
           if (/<f>/.test(x.inner)) x.inner = x.inner.replace(/<f>([\s\S]*?)<\/f>/, (m, f) => '<f>' + shiftFormula(unx(f), fmapFor(k)).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</f>');   // เก็บค่าที่คำนวณไว้ (หน้า B อ่านตัวเลขแถว 6)
-          if (rw.r >= 22) clearVal(x);
+          if (rw.r >= dataRow) clearVal(x);
         } else if (/<f>/.test(x.inner)) x.inner = x.inner.replace(/<f>([\s\S]*?)<\/f>/, (m, f) => '<f>' + shiftFormula(unx(f), fmapFor(-1)).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</f>');
-        if (k < 0 && rw.r >= 22 && /Folder Already/i.test(textOf(x, sst))) clearVal(x);
-        if (k < 0 && rw.r >= 22 && !isBlock && (nc === nameCol || nc === nameCol - 1) && x.inner && (!/^#/.test(textOf(x, sst).trim()) || (/^#BANGKOK/i.test(textOf(x, sst).trim()) && !/^(BKJ1|BKJ2A|BKJ2B|METRO)$/.test(kind)))) clearVal(x);   // แถว #BANGKOK JAM เก็บไว้เฉพาะชีท BKJ / Metro   // วันที่ / ชื่อหนังเก่าในแม่แบบ (เก็บแถว #)   // ค่าที่มาโครเขียนไว้ในใบเก่า
+        if (k < 0 && rw.r >= dataRow && /Folder Already/i.test(textOf(x, sst))) clearVal(x);
+        if (k < 0 && rw.r >= dataRow && !isBlock && (nc === nameCol || nc === nameCol - 1) && x.inner && (!/^#/.test(textOf(x, sst).trim()) || (/^#BANGKOK/i.test(textOf(x, sst).trim()) && !/^(BKJ1|BKJ2A|BKJ2B|METRO)$/.test(kind)))) clearVal(x);   // แถว #BANGKOK JAM เก็บไว้เฉพาะชีท BKJ / Metro   // วันที่ / ชื่อหนังเก่าในแม่แบบ (เก็บแถว #)   // ค่าที่มาโครเขียนไว้ในใบเก่า
         const key = rw.r + '|' + nc;
         if (want.has(key)) { setText(x, want.get(key)); want.delete(key); }
-        if (rw.r === 11 && isBlock && k >= 0 && nc === nameCol + k * stride && (heads[k].label || label)) setText(x, heads[k].label || label);
-        else if (label && rw.r === 11 && !isBlock && nc === nameCol) setText(x, label);
-        else if (kind === 'BKJ2A' && rw.r === 11 && nc === nameCol && /_\s*A\s*$/.test(textOf(x, sst))) {   // v2.40 ป้าย "BANGKOK JAM2_A" → "_R" (คงสีตัวอักษร)
+        if (rw.r === labRow && isBlock && k >= 0 && nc === nameCol + k * stride && (heads[k].label || label)) setText(x, heads[k].label || label);
+        else if (label && rw.r === labRow && !isBlock && nc === nameCol) setText(x, label);
+        else if (kind === 'BKJ2A' && rw.r === labRow && nc === nameCol && /_\s*A\s*$/.test(textOf(x, sst))) {   // v2.40 ป้าย "BANGKOK JAM2_A" → "_R" (คงสีตัวอักษร)
           const v = /\bt="s"/.test(x.attrs) && /<v>(\d+)<\/v>/.exec(x.inner), raw = v && sstRaw ? sstRaw[+v[1]] : null;
           if (raw) { x.attrs = x.attrs.replace(/\s+t="[^"]*"/, '') + ' t="inlineStr"'; x.inner = '<is>' + raw.replace(/A(\s*)<\/t>(?![\s\S]*<\/t>)/, 'R$1</t>') + '</is>'; }
           else setText(x, textOf(x, sst).replace(/A\s*$/, 'R'));
@@ -4015,7 +4044,7 @@ const EGEN = (() => {
     if (newCf.length) { const at = tail.search(/<(dataValidations|hyperlinks|printOptions|pageMargins|pageSetup|headerFooter|rowBreaks|colBreaks|drawing|legacyDrawing|tableParts|extLst)\b/); tail = at < 0 ? newCf.join('') + tail : tail.slice(0, at) + newCf.join('') + tail.slice(at); }
     // ปุ่ม ActiveX / VML
     tail = tail.replace(/<legacyDrawing\b[^>]*\/>/g, '').replace(/<controls>[\s\S]*?<\/controls>/g, '').replace(/<mc:AlternateContent\b[^>]*>\s*<mc:Choice\b[^>]*>\s*<controls>[\s\S]*?<\/mc:AlternateContent>/g, '');
-    return { xml: head + sdOpen + out.join('') + '</sheetData>' + tail, scoreCols: heads.map((h, k) => colStr(sc + k * stride)) };
+    return { xml: head + sdOpen + out.join('') + '</sheetData>' + tail, scoreCols: heads.map((h, k) => colStr(sc + k * stride)), pctRow };
   }
 
   // ---------- ชีท Analysis ----------
@@ -4023,14 +4052,28 @@ const EGEN = (() => {
     const i0 = xml.indexOf('<sheetData'), i1 = xml.indexOf('</sheetData>');
     const sdOpen = /<sheetData[^>]*>/.exec(xml.slice(i0))[0];
     const rows = parseRows(xml.slice(i0 + sdOpen.length, i1));
+    unshareFormulas(rows);   // v2.43 สูตรแบบ shared (ใบโจ้) → สูตรธรรมดา ก่อนคัดลอก ไม่งั้น Excel ฟ้อง "Removed Records: Formula"
     // v2.34 หัวตารางไม่จำเป็นต้องอยู่แถว 1 (ใบโอปอ: หัวตารางแถว 13) → หาแถวที่มี "รายชื่อจอ" / "สื่อจอ"
-    const head = rows.find(x => x.cells.some(c => /^(รายชื่อจอ|สื่อจอ)$/.test(textOf(c, sst).trim())));
+    const HEAD_RE = /^(รายชื่อจอ|สื่อจอ|PACK|NAME|STATUS|SCORE|LOCATION|แจ้งเตือนสถานะจอ)$/i;   // v2.44 ใบคุณเดฟ / ฮัส: PACK · STATUS · NAME · score
+    const head = rows.find(x => x.cells.filter(c => HEAD_RE.test(textOf(c, sst).trim())).length >= 2) || rows.find(x => x.cells.some(c => /^(รายชื่อจอ|สื่อจอ)$/.test(textOf(c, sst).trim())));
     const hr = head ? head.r : 1, d0 = hr + 1;
     const tpl = rows.find(x => x.r > hr && x.cells.some(c => /<f>/.test(c.inner))) || rows.find(x => x.r === d0); if (!tpl) return xml;
-    const foot = rows.find(x => x.r > hr && x.cells.some(c => /คะแนนเฉลี่ย/.test(textOf(c, sst))));
+    const foot = rows.find(x => x.r > hr && x.cells.some(c => /คะแนนเฉลี่ย/.test(textOf(c, sst)))) || rows.find(x => x.r > hr && x.cells.some(c => /<f>\s*AVERAGE\([A-Z]+\d+:[A-Z]+\d+\)/i.test(c.inner)));
     const fr = foot ? foot.r : Math.max(...rows.map(x => x.r)) + 1;
     const role = c => { const t = textOf(c, sst).trim(); if (/<f>/.test(c.inner)) return 'f'; if (/^\d+$/.test(t) && !/t="s"/.test(c.attrs)) return 'i'; if (/^Pic\s*@|Spare|จอทดแทน/i.test(t)) return 'm'; if (/^online$/i.test(t)) return 'o'; if (t) return 'n'; return ''; };
-    const roles = tpl.cells.map(role);
+    const hrole = t => /^(PACK|สื่อจอ)$/i.test(t) ? 'm' : /^(STATUS|แจ้งเตือนสถานะจอ)$/i.test(t) ? 'o' : /^(NAME|LOCATION|รายชื่อจอ)$/i.test(t) ? 'n' : /^SCORE$/i.test(t) ? 'f' : '';
+    const hdr = {}; if (head) for (const c of head.cells) { const r0 = hrole(textOf(c, sst).trim()); if (r0) hdr[c.col] = r0; }
+    const roles = tpl.cells.map(c => { const r0 = role(c); if (hdr[c.col] && (r0 || hdr[c.col] === 'f')) return r0 === 'i' ? 'i' : hdr[c.col]; return r0 === 'm' || r0 === 'o' || r0 === 'i' || r0 === 'f' ? r0 : r0 && Object.keys(hdr).length ? '' : r0; });
+    // ชื่อสื่อจอแบบในแม่แบบ (เช่น "Plan B TV 80 Red" / "Bangkok Jams 2 B") → ใช้ตามแม่แบบของชีทชนิดเดียวกัน
+    const mCol = tpl.cells[roles.indexOf('m')] ? tpl.cells[roles.indexOf('m')].col : null, fCol = tpl.cells[roles.indexOf('f')] ? tpl.cells[roles.indexOf('f')].col : null;
+    const tplMedia = {};
+    if (mCol && fCol) for (const rw of rows) if (rw.r > hr && rw.r < fr) {
+      const fc = rw.cells.find(c => c.col === fCol), mc = rw.cells.find(c => c.col === mCol);
+      const fm = fc && /<f>\s*'?([^'!]+)'?!/.exec(unx(fc.inner)); if (!fm || !mc) continue;
+      const k = sheetKind(fm[1]); if (k && !tplMedia[k]) tplMedia[k] = textOf(mc, sst).trim();
+    }
+    if (tplMedia.BKJ2A && !tplMedia.BKJ2B && /R\s*$/.test(tplMedia.BKJ2A)) tplMedia.BKJ2B = tplMedia.BKJ2A.replace(/R\s*$/, 'B');
+    if (tplMedia.BKJ2B && !tplMedia.BKJ2A && /B\s*$/.test(tplMedia.BKJ2B)) tplMedia.BKJ2A = tplMedia.BKJ2B.replace(/B\s*$/, 'R');
     // ข้อความที่มีในแม่แบบอยู่แล้ว (เช่น "Pic @ Plan B TV 80 RED" ที่ RED เป็นสีแดง) → ใช้ shared string เดิม สีตัวอักษรไม่หาย
     const sIdx = new Map(); sst.forEach((t, k) => { if (!sIdx.has(t.trim())) sIdx.set(t.trim(), k); });
     const put = (x, text) => { const k = sIdx.get(String(text).trim()); if (k !== undefined) { x.attrs = x.attrs.replace(/\s+t="[^"]*"/, '') + ' t="s"'; x.inner = `<v>${k}</v>`; } else setText(x, text); };
@@ -4042,7 +4085,7 @@ const EGEN = (() => {
         const x = { col: c.col, attrs: c.attrs, inner: '' };
         const ro = roles[j];
         if (ro === 'i') { x.attrs = x.attrs.replace(/\s+t="[^"]*"/, ''); x.inner = `<v>${i + 1}</v>`; }
-        else if (ro === 'm') put(x, it.media);
+        else if (ro === 'm') put(x, tplMedia[it.kind] || (Object.keys(tplMedia).length && !Object.values(tplMedia).some(v => /^Pic\s*@/i.test(v)) ? it.media.replace(/^Pic\s*@\s*/i, '') : it.media));
         else if (ro === 'o') put(x, 'Online');
         else if (ro === 'n') setText(x, it.name);
         else if (ro === 'f') { x.attrs = x.attrs.replace(/\s+t="[^"]*"/, ''); x.inner = `<f>${xesc(it.ref)}</f>`; }
@@ -4167,7 +4210,7 @@ const EGEN = (() => {
       const heads = list.map(headOf);
       const label = clone ? KINDS[kind].label : null;
       const xml0 = await zip.file(src.path).async('string');
-      let { xml, scoreCols } = rebuildSheet(xml0, sst, kind, heads, label, tplInfo.sstRaw);
+      let { xml, scoreCols, pctRow } = rebuildSheet(xml0, sst, kind, heads, label, tplInfo.sstRaw);
       let path = src.path, name = src.name, tag = src.tag;
       if (clone || made.includes(src)) {
         path = `xl/worksheets/sheet${nextSheet++}.xml`; name = KINDS[kind].title;
@@ -4198,7 +4241,7 @@ const EGEN = (() => {
       zip.file(path, xml);
       keep.push({ tag, name, path, kind });
       const q = /^[A-Za-z_][\w.]*$/.test(name) ? name : `'${name.replace(/'/g, "''")}'`;
-      list.forEach((s, k) => analysis.push({ media: KINDS[kind].media, name: analysisName(s), ref: `${q}!${scoreCols[k]}10` }));
+      list.forEach((s, k) => analysis.push({ kind, media: KINDS[kind].media, name: analysisName(s), ref: `${q}!${scoreCols[k]}${pctRow}` }));
     }
     // Analysis + ชีทอื่นที่ไม่ใช่ชีทจอ (เช่น XXXX) เก็บไว้
     const ana = tplInfo.sheets.find(s => s.kind === 'ANALYSIS');
@@ -4256,7 +4299,7 @@ if (typeof window !== 'undefined') window.EGEN = EGEN;
   function bestTpl(p) {
     let best = null, bs = -1;
     for (const t of E.tpls) {
-      const own = t.name.replace(/\.xls[xm]$/i, '').replace(/^คุณ\s*/, '').replace(/\s+/g, '') === p.name.replace(/\s+/g, '');
+      const own = t.name.replace(/\.xls[xm]$/i, '').replace(/^คุณ\s*/, '').replace(/\s*(\(\d+\)|\d+)\s*$/, '').replace(/\s+/g, '') === p.name.replace(/\s+/g, '');   // "คุณเดฟ 5.xlsm" = ใบของเดฟ
       const sc = (own ? 1000 : 0) + kindsOf(p).filter(k => t.info.sheets.some(s => s.kind === k)).length * 10 - t.info.sheets.filter(s => s.kind && s.kind !== 'ANALYSIS' && !kindsOf(p).includes(s.kind)).length * 0.1;
       if (sc > bs) { bs = sc; best = t; }
     }
