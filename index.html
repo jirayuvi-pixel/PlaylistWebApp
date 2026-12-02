@@ -435,7 +435,7 @@ body[data-app="E"]{--accent:var(--tab-e)}
 </head>
 <body>
 <header class="top"><div class="cells" aria-hidden="true"></div><div class="in">
-  <span class="brand">PLAN.<b>B</b> Playlist</span><span class="ep">EP.2 · v2.37</span>
+  <span class="brand">PLAN.<b>B</b> Playlist</span><span class="ep">EP.2 · v2.38</span>
   <span class="sub" id="appSub">จัดรายการสื่อออนไลน์</span>
   <nav class="apptabs" id="appTabs"><button data-app="A" class="on"><i class="dot"></i>A · จัดรายการ</button><button data-app="B"><i class="dot"></i>B · สร้างโฟลเดอร์</button><button data-app="C"><i class="dot"></i>C · เติมคะแนน</button><button data-app="D"><i class="dot"></i>D · คะแนนฟรี</button><button data-app="E"><i class="dot"></i>E · สร้างใบเปล่า</button></nav>
   <button type="button" class="npbtn" id="npBtn" title="ดูว่าเวอร์ชันนี้อัพเดทอะไรใหม่">📝 NotePatch <span class="npv" id="npVer"></span></button>
@@ -3625,8 +3625,9 @@ window.__freeDbg = { F, ckBlocks, packOfSheet, planWrites };
 
 
 // ===== v1.89 NotePatch (มุมขวาบน + เด้งตอนเปิดเว็บ) =====
-const APP_VER = '2.37';
+const APP_VER = '2.38';
 const PATCH_NOTES = [
+  { v: '2.38', tab: 'E', items: ['BANGKOKJAM2: New package "R" → BANGKOK_JAM2_R (ไม่เตือนแล้ว) · "B" → _B · "A" แบบเดิมยังได้ (= R)', 'จอ DGT ที่หมายเหตุ / Older Package เป็น Spare → ลงชีท Spare โดยไม่เตือน'] },
   { v: '2.37', tab: 'E', items: ['เรียงจอในแต่ละชีทจากเลขน้อยไปมาก เช่น PBTV40 RED: DGT124 · DGT126 · DGT133 · DGT192 · DGT239-A · DGT-A1012 (DGT ธรรมดาก่อน แล้ว DGT-A) · BKJ / LEDMETRO / CITY ก็เรียงตามเลข · หน้า Analysis เรียงตามด้วย'] },
   { v: '2.36', tab: 'E', items: ['ใส่ใบเปล่าแม่แบบได้หลายใบ: แต่ละคนใช้ใบของตัวเองก่อน (ชื่อไฟล์ตรง เช่น คุณเอ็ม.xlsm) ไม่งั้นเลือกใบที่มีชีทตรงกับจอของคนนั้นมากที่สุด (เช่น LA PLANB ใช้ใบคุณเอ็ม)', 'จอแพ็ค CITY TV 25 ที่รหัสเป็น DGT (เช่น DGT179) ลงชีท CITY TV 25 (เดิมลง Spare)', 'LA PLANB: มุม 1 / มุม 2 → หัวจอ มุมที่1 (LA PlanB ใกล้) / มุมที่2 (LA PlanB ไกล)', 'ชีทแม่แบบที่จอละ 3 คอลัมน์ (เช่น CITY TV 25 ของใบคุณเอ็ม) คัดลอกแบบเดิมได้ถูก'] },
   { v: '2.35', tab: 'E', items: ['ปุ่ม ✕ เอาไฟล์รายชื่อจอ / ใบแม่แบบออก (เลือกไฟล์ใหม่ได้)', 'เรียงแท็บในใบที่สร้าง: Analysis · PBTV40 BLUE · PBTV40 RED · PBTV80 BLUE · PBTV80 RED · Spare · BANGKOK_JAM1 · BANGKOK_JAM2_R · BANGKOK_JAM2_B · CITY TV 25 · LEDMETRO · (Bravo / Signature / BASE) · xxx'] },
@@ -3801,7 +3802,7 @@ const EGEN = (() => {
   function kindOf(s) {
     const c = s.code.toUpperCase().replace(/\s+/g, ''), p = s.pkg.toUpperCase().replace(/\s+/g, '');
     let m;
-    if ((m = /^BANGKOKJAM2_?(\d+)/.exec(c))) return p === 'B' ? { kind: 'BKJ2B', key: pad(m[1], 2) } : { kind: 'BKJ2A', key: pad(m[1], 2), warn: p === 'A' ? '' : 'ไม่ระบุ A / B → ใส่ BANGKOK_JAM2_R' };
+    if ((m = /^BANGKOKJAM2_?(\d+)/.exec(c))) return p === 'B' ? { kind: 'BKJ2B', key: pad(m[1], 2) } : { kind: 'BKJ2A', key: pad(m[1], 2), warn: p === 'A' || p === 'R' ? '' : 'ไม่ระบุ R / B → ใส่ BANGKOK_JAM2_R' };   // v2.38 BKJ2 ใช้ R / B (A เดิม = R)
     if ((m = /^BANGKOKJAM1?_?(\d+)/.exec(c))) return { kind: 'BKJ1', key: pad(m[1], 2) };
     if ((m = /^LEDMETRO_?(\d+)/.exec(c))) return { kind: 'METRO', key: pad(m[1], 3) };
     if ((m = /^ID-?(\d+)/.exec(c))) return { kind: 'CITY', key: 'ID-' + pad(m[1], 2) };
@@ -3817,7 +3818,7 @@ const EGEN = (() => {
       return { kind: 'P' + m[1] + m[2][0], key, warn: /^DGT|^The Prime 9$/i.test(key) ? '' : 'รหัสจอไม่ใช่ DGT — หน้า A อาจไม่รู้จักจอนี้' };
     }
     if (/^DGT/.test(c)) {
-      return { kind: 'SPARE', key: dgt, warn: /SPARE/.test(p) ? '' : (p ? 'New package "' + s.pkg + '"' : 'ไม่มี New package') + ' → ใส่ชีท Spare' };
+      return { kind: 'SPARE', key: dgt, warn: /SPARE/.test(p) || /spare/i.test(s.note + ' ' + s.older) ? '' : (p ? 'New package "' + s.pkg + '"' : 'ไม่มี New package') + ' → ใส่ชีท Spare' };
     }
     return { kind: null, key: s.code.trim(), warn: 'ไม่รู้ว่าต้องลงชีทไหน (ไม่ได้ใส่)' };
   }
