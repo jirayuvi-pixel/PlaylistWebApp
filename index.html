@@ -436,7 +436,7 @@ body[data-app="E"]{--accent:var(--tab-e)}
 </head>
 <body>
 <header class="top"><div class="cells" aria-hidden="true"></div><div class="in">
-  <span class="brand">PLAN.<b>B</b> Playlist</span><span class="ep">EP.2 · v2.49</span>
+  <span class="brand">PLAN.<b>B</b> Playlist</span><span class="ep">EP.2 · v2.50</span>
   <span class="sub" id="appSub">จัดรายการสื่อออนไลน์</span>
   <nav class="apptabs" id="appTabs"><button data-app="A" class="on"><i class="dot"></i>A · จัดรายการ</button><button data-app="B"><i class="dot"></i>B · สร้างโฟลเดอร์</button><button data-app="C"><i class="dot"></i>C · เติมคะแนน</button><button data-app="D"><i class="dot"></i>D · คะแนนฟรี</button><button data-app="E"><i class="dot"></i>E · สร้างใบเปล่า</button></nav>
   <button type="button" class="npbtn" id="npBtn" title="ดูว่าเวอร์ชันนี้อัพเดทอะไรใหม่">📝 NotePatch <span class="npv" id="npVer"></span></button>
@@ -3639,8 +3639,9 @@ window.__freeDbg = { F, ckBlocks, packOfSheet, planWrites };
 
 
 // ===== v1.89 NotePatch (มุมขวาบน + เด้งตอนเปิดเว็บ) =====
-const APP_VER = '2.49';
+const APP_VER = '2.50';
 const PATCH_NOTES = [
+  { v: '2.50', tab: 'E', items: ['แก้: หน้า Analysis ของใบที่ใช้แม่แบบคุณโจ้ (เช่นใบคุณเบนซ์) ช่องรายชื่อจอกลายเป็น Online และช่องคะแนนกลายเป็นชื่อจอ (หัวคอลัมน์ในแม่แบบเขียนไม่ตรงข้อมูล) → ยึดข้อมูลในแถวจริงก่อน'] },
   { v: '2.49', tab: 'E', items: ['แก้: แม่แบบที่ป้าย "จำนวนสินค้า" แถว 6 หายบางจอ (ใบคุณเบนซ์ PBTV_80Blue) → จอเก่าของแม่แบบค้างต่อท้ายชีท ทำให้ไม่เรียงและรายการซ้ำ · ตอนนี้ดูป้ายแถว 6–10 รวมกันเพื่อหาจอทั้งหมดของแม่แบบ'] },
   { v: '2.48', tab: 'E', items: ['หน้า Analysis: จอ CITY TV (ID-xx) เขียนชื่อสื่อ "Pic @ City TV" (เดิมใบคุณเบนซ์ได้ "Pic @ Other" ตามแม่แบบเก่า) · ชื่อสื่อในแม่แบบที่ไม่ตรงชนิดจอจะไม่ถูกนำมาใช้'] },
   { v: '2.47', tab: 'E', items: ['จอใหม่ Rama9 Connect (ใบคุณเอฟ) → สร้างแท็บ RAMA9 CONNECT ให้ (หัวจอ Rama9 Connect · ชื่อจุด Rama9 (จอแยกมารยาทดี)) และใส่ในหน้า Analysis'] },
@@ -4076,7 +4077,8 @@ const EGEN = (() => {
     const role = c => { const t = textOf(c, sst).trim(); if (/<f>/.test(c.inner)) return 'f'; if (/^\d+$/.test(t) && !/t="s"/.test(c.attrs)) return 'i'; if (/^Pic\s*@|Spare|จอทดแทน/i.test(t)) return 'm'; if (/^online$/i.test(t)) return 'o'; if (t) return 'n'; return ''; };
     const hrole = t => /^(PACK|สื่อจอ)$/i.test(t) ? 'm' : /^(STATUS|แจ้งเตือนสถานะจอ)$/i.test(t) ? 'o' : /^(NAME|LOCATION|รายชื่อจอ)$/i.test(t) ? 'n' : /^SCORE$/i.test(t) ? 'f' : '';
     const hdr = {}; if (head) for (const c of head.cells) { const r0 = hrole(textOf(c, sst).trim()); if (r0) hdr[c.col] = r0; }
-    const roles = tpl.cells.map(c => { const r0 = role(c); if (hdr[c.col] && (r0 || hdr[c.col] === 'f')) return r0 === 'i' ? 'i' : hdr[c.col]; return r0 === 'm' || r0 === 'o' || r0 === 'i' || r0 === 'f' ? r0 : r0 && Object.keys(hdr).length ? '' : r0; });
+    // v2.50 ยึดค่าในแถวข้อมูลก่อน (ใบคุณโจ้หัวคอลัมน์ E เขียน "แจ้งเตือนสถานะจอ" แต่ข้อมูลเป็นรายชื่อจอ) · ใช้หัวตารางแค่แยก PACK ที่ไม่ได้ขึ้นต้น Pic @ (ใบคุณเดฟ)
+    const roles = tpl.cells.map(c => { const r0 = role(c); return r0 === 'n' && hdr[c.col] === 'm' ? 'm' : r0; });
     // ชื่อสื่อจอแบบในแม่แบบ (เช่น "Plan B TV 80 Red" / "Bangkok Jams 2 B") → ใช้ตามแม่แบบของชีทชนิดเดียวกัน
     const mCol = tpl.cells[roles.indexOf('m')] ? tpl.cells[roles.indexOf('m')].col : null, fCol = tpl.cells[roles.indexOf('f')] ? tpl.cells[roles.indexOf('f')].col : null;
     const tplMedia = {};
