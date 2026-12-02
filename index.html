@@ -436,7 +436,7 @@ body[data-app="E"]{--accent:var(--tab-e)}
 </head>
 <body>
 <header class="top"><div class="cells" aria-hidden="true"></div><div class="in">
-  <span class="brand">PLAN.<b>B</b> Playlist</span><span class="ep">EP.2 · v2.46</span>
+  <span class="brand">PLAN.<b>B</b> Playlist</span><span class="ep">EP.2 · v2.47</span>
   <span class="sub" id="appSub">จัดรายการสื่อออนไลน์</span>
   <nav class="apptabs" id="appTabs"><button data-app="A" class="on"><i class="dot"></i>A · จัดรายการ</button><button data-app="B"><i class="dot"></i>B · สร้างโฟลเดอร์</button><button data-app="C"><i class="dot"></i>C · เติมคะแนน</button><button data-app="D"><i class="dot"></i>D · คะแนนฟรี</button><button data-app="E"><i class="dot"></i>E · สร้างใบเปล่า</button></nav>
   <button type="button" class="npbtn" id="npBtn" title="ดูว่าเวอร์ชันนี้อัพเดทอะไรใหม่">📝 NotePatch <span class="npv" id="npVer"></span></button>
@@ -3639,8 +3639,9 @@ window.__freeDbg = { F, ckBlocks, packOfSheet, planWrites };
 
 
 // ===== v1.89 NotePatch (มุมขวาบน + เด้งตอนเปิดเว็บ) =====
-const APP_VER = '2.46';
+const APP_VER = '2.47';
 const PATCH_NOTES = [
+  { v: '2.47', tab: 'E', items: ['จอใหม่ Rama9 Connect (ใบคุณเอฟ) → สร้างแท็บ RAMA9 CONNECT ให้ (หัวจอ Rama9 Connect · ชื่อจุด Rama9 (จอแยกมารยาทดี)) และใส่ในหน้า Analysis'] },
   { v: '2.46', tab: 'E', items: ['หน้า Analysis: ช่อง score ที่แม่แบบผสาน 2 ช่อง (E:F ใบคุณเดฟ) → ใบที่สร้างผสานแบบเดียวกันทุกแถว (ไม่แยกเป็น 2 ช่องแล้ว) · แถวคะแนนเฉลี่ยก็ผสานตามแม่แบบ'] },
   { v: '2.45', tab: 'E', items: ['New package "Nation" (เช่น DGT581 ใบคุณเดฟ) → ลงแท็บ Nation แยก (ต่อจาก Spare) แทนการลงชีท Spare · หน้า Analysis เป็น Pic @ Nation'] },
   { v: '2.44', tab: 'E', items: ['แม่แบบแบบใบคุณเดฟ (ไม่มีแถว None · หัวจอเริ่มแถว 10 · ข้อมูลเริ่มแถว 21 · รหัส BKJ1_34) ใช้ได้ถูก: หาแถว "ผลวิเคราะห์ข้อมูลงาน(%)" เอง แล้วเขียนรหัสจอ / Format / ชื่อจุดในแถวเดียวกับแม่แบบ · รหัส BKJ / METRO เขียนรูปแบบเดียวกับแม่แบบ', 'หน้า Analysis แบบหัวตาราง PACK · STATUS · NAME · score (ใบคุณเดฟ / ฮัส): ไม่ทับหัวตาราง · ช่อง PACK เขียนชื่อสื่อแบบในแม่แบบ (เช่น Plan B TV 80 Red, Bangkok Jams 2 B) · สูตร score ชี้แถว % ที่ถูก · คงแถวคะแนนเฉลี่ย'] },
@@ -3809,6 +3810,7 @@ const EGEN = (() => {
     P40R: { title: 'PBTV 40Red', label: 'PBTV 40 Red', media: 'Pic @ Plan B TV 40 RED', tag: '40R', block: true },
     P40B: { title: 'PBTV 40Blue', label: 'PBTV 40 Blue', media: 'Pic @ Plan B TV 40 BLUE', tag: '40B', block: true },
     SPARE: { title: 'Spare', label: 'Spare', media: 'จอทดแทน Spare', block: true },
+    RAMA9: { title: 'RAMA9 CONNECT', label: 'RAMA9 CONNECT', media: 'Pic @ Rama9 Connect' },   // v2.47 จอใหม่ Rama9 Connect (ใบคุณเอฟ)
     NATION: { title: 'Nation', label: 'Nation', media: 'Pic @ Nation', block: true },   // v2.45 New package "Nation" (เช่น DGT581 ใบคุณเดฟ)
     BKJ1: { title: 'BANGKOK_JAM1', label: 'BANGKOK JAM', media: 'Pic @ Bangkok Jams 1' },
     BKJ2A: { title: 'BANGKOK_JAM2_R', label: 'BANGKOK JAM2_R', media: 'Pic @ Bangkok Jams 2' },
@@ -3821,7 +3823,7 @@ const EGEN = (() => {
     BASE: { title: 'BASE', label: 'BASE', media: 'Pic @ BASE' },
     DUSIT: { title: 'Dusit Central Park', label: 'Dusit Central Park', media: 'Pic @ Dusit Central Park' },
   };
-  const ORDER = ['P80R', 'P80B', 'P40R', 'P40B', 'SPARE', 'NATION', 'BKJ1', 'BKJ2A', 'BKJ2B', 'CITY', 'METRO', 'LA', 'BRAVO', 'SIG', 'BASE', 'DUSIT'];
+  const ORDER = ['P80R', 'P80B', 'P40R', 'P40B', 'SPARE', 'NATION', 'BKJ1', 'BKJ2A', 'BKJ2B', 'CITY', 'METRO', 'LA', 'BRAVO', 'SIG', 'BASE', 'DUSIT', 'RAMA9'];
   function kindOf(s) {
     const c = s.code.toUpperCase().replace(/\s+/g, ''), p = s.pkg.toUpperCase().replace(/\s+/g, '');
     let m;
@@ -3834,6 +3836,7 @@ const EGEN = (() => {
     if (/^SHOWDC/.test(c)) { const z = /zone\s*_?([A-Z])\b/i.exec(s.loc) || /([A-Z])\s*$/i.exec(s.loc); return { kind: 'BRAVO', key: z ? z[1].toUpperCase() : '?', warn: z ? '' : 'อ่าน Zone ไม่ได้' }; }
     if (/^BASE$/.test(c) || (/SIG|SAGNATURE/.test(p) && /^BASE$/i.test(s.fmt))) { const z = /([A-C])\s*[-–]\s*([A-C])/i.exec(s.loc); return { kind: 'BASE', key: z ? `BASE ${z[1].toUpperCase()}-${z[2].toUpperCase()}` : 'BASE', warn: z ? '' : 'อ่านจอ BASE (A-B / B-C) ไม่ได้' }; }
     if (/SIG|SAGNATURE/.test(p)) return { kind: 'SIG', key: /^DGT/.test(c) ? s.code.trim() : (s.loc || s.code).trim() };
+    if (/^RAMA9/.test(c)) return { kind: 'RAMA9', key: 'Rama9 Connect' };
     if (/^DUSIT/.test(c)) return { kind: 'DUSIT', key: 'Dusit Central Park' };
     const dgt = s.code.trim().replace(/^(DGT[-\w]*\d+)\s+([AB])$/i, '$1-$2');      // "DGT251 B" → "DGT251-B"
     if ((m = /^PBTV(40|80)(BLUE|RED)/.exec(p))) {
@@ -3862,6 +3865,7 @@ const EGEN = (() => {
     if (/SIGNATURE/.test(u)) return 'SIG';
     if (/^BASE$/.test(u)) return 'BASE';
     if (/DUSIT/.test(u)) return 'DUSIT';
+    if (/RAMA9/.test(u)) return 'RAMA9';
     return null;
   }
   const fmtTag = f => { f = sv(f); return !f ? '' : /^\(.*\)$/.test(f) ? f : '(' + f + ')'; };
@@ -4176,7 +4180,7 @@ const EGEN = (() => {
     return Object.assign({}, s, { kind, key: hit.code || s.key, loc: KINDS[kind].custom ? (hit.loc || s.loc) : (s.loc || hit.loc), fmt: hit.fmt ? hit.fmt.replace(/^\((.*)\)$/, '$1') : s.fmt, warn: '', ref: `จากใบเก่า ${hit.file} › ${hit.sheet}` + (hit.code ? ' · ' + hit.code : '') });
   }
   const KIND_FALLBACK = { SPARE: ['P80R', 'P80B', 'P40R', 'P40B'], NATION: ['SPARE', 'P80R', 'P80B', 'P40R', 'P40B'], P80R: ['P80B', 'P40R', 'P40B', 'SPARE'], P80B: ['P80R', 'P40B', 'P40R', 'SPARE'], P40R: ['P40B', 'P80R', 'P80B', 'SPARE'], P40B: ['P40R', 'P80B', 'P80R', 'SPARE'],
-    BKJ2A: ['BKJ2B', 'BKJ1'], BKJ2B: ['BKJ2A', 'BKJ1'], BKJ1: ['BKJ2A', 'BKJ2B'], CITY: ['BKJ1', 'BKJ2A'], METRO: ['BKJ1', 'BKJ2A'], LA: ['BKJ1', 'CITY'], BRAVO: ['BKJ1', 'CITY'], SIG: ['BKJ1', 'CITY'], BASE: ['BKJ1', 'CITY'], DUSIT: ['BKJ1', 'CITY'] };
+    BKJ2A: ['BKJ2B', 'BKJ1'], BKJ2B: ['BKJ2A', 'BKJ1'], BKJ1: ['BKJ2A', 'BKJ2B'], CITY: ['BKJ1', 'BKJ2A'], METRO: ['BKJ1', 'BKJ2A'], LA: ['BKJ1', 'CITY'], BRAVO: ['BKJ1', 'CITY'], SIG: ['BKJ1', 'CITY'], BASE: ['BKJ1', 'CITY'], DUSIT: ['BKJ1', 'CITY'], RAMA9: ['DUSIT', 'BRAVO', 'CITY', 'BKJ1'] };
 
   // ---------- สร้างใบของ 1 คน ----------
   // v2.37 เรียงจอจากเลขน้อยไปมาก: DGT124 · DGT126 · DGT192 · DGT239-A · DGT-A1012 (DGT ธรรมดาก่อน แล้ว DGT-A) · BKJ / Metro / ID ตามเลข
@@ -4265,7 +4269,7 @@ const EGEN = (() => {
       const f = zip.file(o.path); if (f) zip.file(o.path, (await f.async('string')).replace(/<sheetData>[\s\S]*?<\/sheetData>|<sheetData\/>/, '<sheetData/>').replace(/<dimension\b[^>]*\/>/, '').replace(/<mergeCells[^>]*>[\s\S]*?<\/mergeCells>/, ''));
     }
     // v2.35 ลำดับแท็บ: Analysis · PBTV40 BLUE · PBTV40 RED · PBTV80 BLUE · PBTV80 RED · Spare · BKJ1 · BKJ2_R · BKJ2_B · CITY · LEDMETRO · … · xxx
-    const TAB_ORDER = ['P40B', 'P40R', 'P80B', 'P80R', 'SPARE', 'NATION', 'BKJ1', 'BKJ2A', 'BKJ2B', 'CITY', 'METRO', 'LA', 'BRAVO', 'SIG', 'BASE', 'DUSIT'];
+    const TAB_ORDER = ['P40B', 'P40R', 'P80B', 'P80R', 'SPARE', 'NATION', 'BKJ1', 'BKJ2A', 'BKJ2B', 'CITY', 'METRO', 'LA', 'BRAVO', 'SIG', 'BASE', 'DUSIT', 'RAMA9'];
     const tIdx = k => { const i = TAB_ORDER.indexOf(k); return i < 0 ? 99 : i; };
     keep.sort((a, b) => tIdx(a.kind) - tIdx(b.kind));
     const finalTags = [...(ana ? [ana.tag] : []), ...keep.map(k => k.tag), ...others.map(s => s.tag)];
