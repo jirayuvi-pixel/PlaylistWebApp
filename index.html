@@ -436,7 +436,7 @@ body[data-app="E"]{--accent:var(--tab-e)}
 </head>
 <body>
 <header class="top"><div class="cells" aria-hidden="true"></div><div class="in">
-  <span class="brand">PLAN.<b>B</b> Playlist</span><span class="ep">EP.2 · v2.41</span>
+  <span class="brand">PLAN.<b>B</b> Playlist</span><span class="ep">EP.2 · v2.42</span>
   <span class="sub" id="appSub">จัดรายการสื่อออนไลน์</span>
   <nav class="apptabs" id="appTabs"><button data-app="A" class="on"><i class="dot"></i>A · จัดรายการ</button><button data-app="B"><i class="dot"></i>B · สร้างโฟลเดอร์</button><button data-app="C"><i class="dot"></i>C · เติมคะแนน</button><button data-app="D"><i class="dot"></i>D · คะแนนฟรี</button><button data-app="E"><i class="dot"></i>E · สร้างใบเปล่า</button></nav>
   <button type="button" class="npbtn" id="npBtn" title="ดูว่าเวอร์ชันนี้อัพเดทอะไรใหม่">📝 NotePatch <span class="npv" id="npVer"></span></button>
@@ -983,6 +983,12 @@ async function parseChecksheet(book) {
   for (const sh of book.sheets) {
     if (/^(Analysis|xxx)$/i.test(sh.name.trim())) continue;   // หน้าสรุป ไม่ต้องแตะ
     const rows = await book.rows(sh.name);
+    // v2.42 แท็บ Dusit Central Park (ใบคุณออฟ): ช่องรหัสจอเขียน "Dusit Central Park" เหมือนป้ายด้านซ้าย → ป้าย = ช่องซ้ายสุด ช่องอื่นนับเป็นรหัสจอ "Dusit Central"
+    if (/DUSIT/i.test(sh.name)) for (let r = 8; r < Math.min(rows.length, 16); r++) {
+      const rw = rows[r]; if (!rw) continue;
+      const cs = rw.map((v, c) => typeof v === 'string' && /^\s*dusit/i.test(v) ? c : -1).filter(c => c >= 0);
+      if (cs.length > 1) { rows[r] = rw.slice(); cs.slice(1).forEach(c => { rows[r][c] = 'Dusit Central'; }); }
+    }
     TD_ORDER = textDateOrder(rows);
     let d1 = -1;
     for (let r = 14; r < rows.length && d1 < 0; r++) if (rows[r] && rows[r].some(dateLike)) d1 = r;
@@ -3633,8 +3639,9 @@ window.__freeDbg = { F, ckBlocks, packOfSheet, planWrites };
 
 
 // ===== v1.89 NotePatch (มุมขวาบน + เด้งตอนเปิดเว็บ) =====
-const APP_VER = '2.41';
+const APP_VER = '2.42';
 const PATCH_NOTES = [
+  { v: '2.42', tab: 'A/E', items: ['แก้: แท็บ Dusit Central Park (ใบคุณออฟ) ที่ช่องรหัสจอเขียน "Dusit Central Park" ไม่ถูกจัดรายการ → ตอนนี้ใส่รายการจากแท็บ Dusit Central Park ในไฟล์ Show DC ให้', 'หน้า E: ใบเปล่าแท็บ Dusit เขียนหัวจอ "Dusit Central Park" แบบเดียวกับใบคุณออฟ'] },
   { v: '2.41', tab: 'E', items: ['จำใบเปล่าแม่แบบ (ขั้นที่ 2) และใบเช็คเก่า (ขั้นที่ 3) ไว้ในเบราว์เซอร์ของเครื่องนี้ — เปิดเว็บครั้งหน้าอยู่ครบ ไม่ต้องใส่ใหม่ (ขึ้นคำว่า "จำไว้") · กด ✕ เพื่อลืมใบนั้น · ใส่ไฟล์ชื่อเดิมซ้ำ = แทนที่ใบเก่า'] },
   { v: '2.40', tab: 'E', items: ['ชีท BANGKOK_JAM2_R: ป้าย "BANGKOK JAM2_A" ในแม่แบบ → เปลี่ยนเป็น "BANGKOK JAM2_R" ให้ (สีตัวอักษรเหมือนเดิม) · หน้า Analysis เขียน BKJ2_xx @ … (R)'] },
   { v: '2.39', tab: 'E', items: ['ขั้นที่ 3 (ไม่ใส่ก็ได้): ใส่ใบเช็คเก่าไว้เทียบ — จอที่ไม่รู้ว่าลงชีทไหน / รหัสไม่ใช่ DGT (เช่น Rama9 Connect, EastinMakkasan) หาในใบเก่าด้วยรหัสจอหรือชื่อจุด แล้วลงชีทเดียวกับในใบเก่า ใช้รหัสจอแบบที่เขียนในใบเก่า (ขึ้นเป็นสีเขียวในการ์ด)', 'ชีทที่ไม่มีในแม่แบบ (เช่นชีทของ Rama9) สร้างจากชีทแบบเดียวกัน ตั้งชื่อตามใบเก่า'] },
@@ -3807,7 +3814,7 @@ const EGEN = (() => {
     BRAVO: { title: 'Bravo_BKK', label: 'Bravo_BKK', media: 'Pic @ Bravo BKK' },
     SIG: { title: 'Signature Max', label: 'Signature Max', media: 'Pic @ Signature Max' },
     BASE: { title: 'BASE', label: 'BASE', media: 'Pic @ BASE' },
-    DUSIT: { title: 'Dusit Central Park', label: 'Dusit Central', media: 'Pic @ Dusit Central Park' },
+    DUSIT: { title: 'Dusit Central Park', label: 'Dusit Central Park', media: 'Pic @ Dusit Central Park' },
   };
   const ORDER = ['P80R', 'P80B', 'P40R', 'P40B', 'SPARE', 'BKJ1', 'BKJ2A', 'BKJ2B', 'CITY', 'METRO', 'LA', 'BRAVO', 'SIG', 'BASE', 'DUSIT'];
   function kindOf(s) {
@@ -3822,7 +3829,7 @@ const EGEN = (() => {
     if (/^SHOWDC/.test(c)) { const z = /zone\s*_?([A-Z])\b/i.exec(s.loc) || /([A-Z])\s*$/i.exec(s.loc); return { kind: 'BRAVO', key: z ? z[1].toUpperCase() : '?', warn: z ? '' : 'อ่าน Zone ไม่ได้' }; }
     if (/^BASE$/.test(c) || (/SIG|SAGNATURE/.test(p) && /^BASE$/i.test(s.fmt))) { const z = /([A-C])\s*[-–]\s*([A-C])/i.exec(s.loc); return { kind: 'BASE', key: z ? `BASE ${z[1].toUpperCase()}-${z[2].toUpperCase()}` : 'BASE', warn: z ? '' : 'อ่านจอ BASE (A-B / B-C) ไม่ได้' }; }
     if (/SIG|SAGNATURE/.test(p)) return { kind: 'SIG', key: /^DGT/.test(c) ? s.code.trim() : (s.loc || s.code).trim() };
-    if (/^DUSIT/.test(c)) return { kind: 'DUSIT', key: 'Dusit Central' };
+    if (/^DUSIT/.test(c)) return { kind: 'DUSIT', key: 'Dusit Central Park' };
     const dgt = s.code.trim().replace(/^(DGT[-\w]*\d+)\s+([AB])$/i, '$1-$2');      // "DGT251 B" → "DGT251-B"
     if ((m = /^PBTV(40|80)(BLUE|RED)/.exec(p))) {
       const key = /prime\s*9/i.test(s.loc) || /^PR9$/i.test(s.fmt) ? 'The Prime 9' : dgt;
@@ -3955,7 +3962,7 @@ const EGEN = (() => {
           if (rw.r >= 22) clearVal(x);
         } else if (/<f>/.test(x.inner)) x.inner = x.inner.replace(/<f>([\s\S]*?)<\/f>/, (m, f) => '<f>' + shiftFormula(unx(f), fmapFor(-1)).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</f>');
         if (k < 0 && rw.r >= 22 && /Folder Already/i.test(textOf(x, sst))) clearVal(x);
-        if (k < 0 && rw.r >= 22 && !isBlock && (nc === nameCol || nc === nameCol - 1) && x.inner && !/^#/.test(textOf(x, sst).trim())) clearVal(x);   // วันที่ / ชื่อหนังเก่าในแม่แบบ (เก็บแถว #)   // ค่าที่มาโครเขียนไว้ในใบเก่า
+        if (k < 0 && rw.r >= 22 && !isBlock && (nc === nameCol || nc === nameCol - 1) && x.inner && (!/^#/.test(textOf(x, sst).trim()) || (/^#BANGKOK/i.test(textOf(x, sst).trim()) && !/^(BKJ1|BKJ2A|BKJ2B|METRO)$/.test(kind)))) clearVal(x);   // แถว #BANGKOK JAM เก็บไว้เฉพาะชีท BKJ / Metro   // วันที่ / ชื่อหนังเก่าในแม่แบบ (เก็บแถว #)   // ค่าที่มาโครเขียนไว้ในใบเก่า
         const key = rw.r + '|' + nc;
         if (want.has(key)) { setText(x, want.get(key)); want.delete(key); }
         if (rw.r === 11 && isBlock && k >= 0 && nc === nameCol + k * stride && (heads[k].label || label)) setText(x, heads[k].label || label);
