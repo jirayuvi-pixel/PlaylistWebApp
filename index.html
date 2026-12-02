@@ -436,7 +436,7 @@ body[data-app="E"]{--accent:var(--tab-e)}
 </head>
 <body>
 <header class="top"><div class="cells" aria-hidden="true"></div><div class="in">
-  <span class="brand">PLAN.<b>B</b> Playlist</span><span class="ep">EP.2 · v2.47</span>
+  <span class="brand">PLAN.<b>B</b> Playlist</span><span class="ep">EP.2 · v2.49</span>
   <span class="sub" id="appSub">จัดรายการสื่อออนไลน์</span>
   <nav class="apptabs" id="appTabs"><button data-app="A" class="on"><i class="dot"></i>A · จัดรายการ</button><button data-app="B"><i class="dot"></i>B · สร้างโฟลเดอร์</button><button data-app="C"><i class="dot"></i>C · เติมคะแนน</button><button data-app="D"><i class="dot"></i>D · คะแนนฟรี</button><button data-app="E"><i class="dot"></i>E · สร้างใบเปล่า</button></nav>
   <button type="button" class="npbtn" id="npBtn" title="ดูว่าเวอร์ชันนี้อัพเดทอะไรใหม่">📝 NotePatch <span class="npv" id="npVer"></span></button>
@@ -3639,8 +3639,10 @@ window.__freeDbg = { F, ckBlocks, packOfSheet, planWrites };
 
 
 // ===== v1.89 NotePatch (มุมขวาบน + เด้งตอนเปิดเว็บ) =====
-const APP_VER = '2.47';
+const APP_VER = '2.49';
 const PATCH_NOTES = [
+  { v: '2.49', tab: 'E', items: ['แก้: แม่แบบที่ป้าย "จำนวนสินค้า" แถว 6 หายบางจอ (ใบคุณเบนซ์ PBTV_80Blue) → จอเก่าของแม่แบบค้างต่อท้ายชีท ทำให้ไม่เรียงและรายการซ้ำ · ตอนนี้ดูป้ายแถว 6–10 รวมกันเพื่อหาจอทั้งหมดของแม่แบบ'] },
+  { v: '2.48', tab: 'E', items: ['หน้า Analysis: จอ CITY TV (ID-xx) เขียนชื่อสื่อ "Pic @ City TV" (เดิมใบคุณเบนซ์ได้ "Pic @ Other" ตามแม่แบบเก่า) · ชื่อสื่อในแม่แบบที่ไม่ตรงชนิดจอจะไม่ถูกนำมาใช้'] },
   { v: '2.47', tab: 'E', items: ['จอใหม่ Rama9 Connect (ใบคุณเอฟ) → สร้างแท็บ RAMA9 CONNECT ให้ (หัวจอ Rama9 Connect · ชื่อจุด Rama9 (จอแยกมารยาทดี)) และใส่ในหน้า Analysis'] },
   { v: '2.46', tab: 'E', items: ['หน้า Analysis: ช่อง score ที่แม่แบบผสาน 2 ช่อง (E:F ใบคุณเดฟ) → ใบที่สร้างผสานแบบเดียวกันทุกแถว (ไม่แยกเป็น 2 ช่องแล้ว) · แถวคะแนนเฉลี่ยก็ผสานตามแม่แบบ'] },
   { v: '2.45', tab: 'E', items: ['New package "Nation" (เช่น DGT581 ใบคุณเดฟ) → ลงแท็บ Nation แยก (ต่อจาก Spare) แทนการลงชีท Spare · หน้า Analysis เป็น Pic @ Nation'] },
@@ -3815,7 +3817,7 @@ const EGEN = (() => {
     BKJ1: { title: 'BANGKOK_JAM1', label: 'BANGKOK JAM', media: 'Pic @ Bangkok Jams 1' },
     BKJ2A: { title: 'BANGKOK_JAM2_R', label: 'BANGKOK JAM2_R', media: 'Pic @ Bangkok Jams 2' },
     BKJ2B: { title: 'BANGKOK_JAM2_B', label: 'BANGKOK JAM2_B', media: 'Pic @ Bangkok Jams 2' },
-    CITY: { title: 'CITY TV 25', label: 'CITY TV 25', media: 'Pic @ City TV 25' },
+    CITY: { title: 'CITY TV 25', label: 'CITY TV 25', media: 'Pic @ City TV' },
     METRO: { title: 'LEDMETRO', label: 'LEDMETRO', media: 'Pic @ Metro LED' },
     LA: { title: 'LA PLANB', label: 'LA PlanB', media: 'Pic @ La Plan B' },
     BRAVO: { title: 'Bravo_BKK', label: 'Bravo_BKK', media: 'Pic @ Bravo BKK' },
@@ -3953,7 +3955,9 @@ const EGEN = (() => {
     unshareFormulas(rows);   // v2.43 สูตรแบบ shared (ใบโจ้) → สูตรธรรมดา ก่อนคัดลอก ไม่งั้น Excel ฟ้อง "Removed Records: Formula"
     const row = r => rows.find(x => x.r === r);
     const r6 = row(6) || { cells: [] };
-    const labels = r6.cells.filter(c => { const t = textOf(c, sst).trim(); return t.startsWith('จำนวนสินค้า') && !t.includes('(None)'); }).map(c => c.col);
+    // v2.49 ป้ายหัวจอบางช่องหายในแม่แบบ (ใบคุณเบนซ์ 80Blue: แถว 6 มีป้ายแค่บางจอ) → ดูป้ายแถว 6–10 ทุกแถวรวมกัน
+    const LAB = /^(จำนวนสินค้า|จำนวนภาพถ่าย|คงเหลือ|ผลวิเคราะห์)/;
+    const labels = [...new Set(rows.filter(x => x.r >= 6 && x.r <= 10).flatMap(x => x.cells.filter(c => LAB.test(textOf(c, sst).trim())).map(c => c.col)))].sort((a, b) => a - b);
     if (!labels.length) throw new Error('ไม่พบช่อง "จำนวนสินค้า" ในแถว 6');
     // v2.36 ดูจากแม่แบบ: มีป้าย "จำนวนสินค้า" หลายจุดในแถว 6 = จอละ 3 คอลัมน์ (เช่น CITY / LA PLANB ของใบคุณเอ็ม)
     const isBlock = !!(KINDS[kind] && KINDS[kind].block) || labels.length > 1;
@@ -4079,7 +4083,10 @@ const EGEN = (() => {
     if (mCol && fCol) for (const rw of rows) if (rw.r > hr && rw.r < fr) {
       const fc = rw.cells.find(c => c.col === fCol), mc = rw.cells.find(c => c.col === mCol);
       const fm = fc && /<f>\s*'?([^'!]+)'?!/.exec(unx(fc.inner)); if (!fm || !mc) continue;
-      const k = sheetKind(fm[1]); if (k && !tplMedia[k]) tplMedia[k] = textOf(mc, sst).trim();
+      const k = sheetKind(fm[1]), mt = textOf(mc, sst).trim();
+      // v2.48 ชื่อสื่อในแม่แบบต้องเข้ากับชนิดจอ (ใบคุณเบนซ์: ID-01 เขียน "Pic @ Other" → ไม่เอา ใช้ "Pic @ City TV")
+      const OK = { P80R: /80.*red/i, P80B: /80.*blue/i, P40R: /40.*red/i, P40B: /40.*blue/i, CITY: /city/i, BKJ1: /jams?\s*_?1/i, BKJ2A: /jams?\s*_?2/i, BKJ2B: /jams?\s*_?2/i, METRO: /metro|led/i, SPARE: /spare|ทดแทน/i, LA: /la\s*plan/i };
+      if (k && !tplMedia[k] && (!OK[k] || OK[k].test(mt))) tplMedia[k] = mt;
     }
     if (tplMedia.BKJ2A && !tplMedia.BKJ2B && /R\s*$/.test(tplMedia.BKJ2A)) tplMedia.BKJ2B = tplMedia.BKJ2A.replace(/R\s*$/, 'B');
     if (tplMedia.BKJ2B && !tplMedia.BKJ2A && /B\s*$/.test(tplMedia.BKJ2B)) tplMedia.BKJ2A = tplMedia.BKJ2B.replace(/B\s*$/, 'R');
@@ -4149,7 +4156,8 @@ const EGEN = (() => {
       const part = xml.slice(i0, i1), rows = parseRows(part.slice(part.indexOf('>') + 1).split(/<row\b[^>]*\br="(?:2[3-9]|[3-9]\d|\d{3,})"/)[0]);
       const row = r => rows.find(x => x.r === r), cell = (r, c) => { const x = row(r); const q = x && x.cells.find(z => z.col === c); return q ? textOf(q, info.sst).trim() : ''; };
       const r6 = row(6); if (!r6) continue;
-      const labels = r6.cells.filter(c => { const t = textOf(c, info.sst).trim(); return t.startsWith('จำนวนสินค้า') && !t.includes('(None)'); }).map(c => c.col);
+      const LAB = /^(จำนวนสินค้า|จำนวนภาพถ่าย|คงเหลือ|ผลวิเคราะห์)/;
+      const labels = [...new Set(rows.filter(x => x.r >= 6 && x.r <= 10).flatMap(x => x.cells.filter(c => LAB.test(textOf(c, info.sst).trim())).map(c => c.col)))].sort((a, b) => a - b);
       if (!labels.length) continue;
       const block = labels.length > 1 || (KINDS[sh.kind] && KINDS[sh.kind].block);
       const cols = [];
@@ -4249,7 +4257,7 @@ const EGEN = (() => {
         const rid = 'rId' + nextRid++;
         rels = rels.replace('</Relationships>', `<Relationship Id="${rid}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/${path.split('/').pop()}"/></Relationships>`);
         ct = ct.replace('</Types>', `<Override PartName="/${path}" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>`);
-        tag = `<sheet name="${xesc(name)}" sheetId="${nextSheetId++}" r:id="${rid}"/>`;
+        tag = `<sheet xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" name="${xesc(name)}" sheetId="${nextSheetId++}" r:id="${rid}"/>`;   // ประกาศ r: ในแท็กเอง (แม่แบบที่บันทึกจากโปรแกรมอื่นไม่ได้ประกาศไว้ที่ workbook)
       } else {
         const r = await cleanRels(src.path, false); if (r !== null) zip.file(relsPath(src.path), r);
         const dm = r && /<Relationship\b[^>]*Type="[^"]*\/drawing"[^>]*Target="([^"]+)"/.exec(r);
