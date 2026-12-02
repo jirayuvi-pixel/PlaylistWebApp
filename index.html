@@ -435,7 +435,7 @@ body[data-app="E"]{--accent:var(--tab-e)}
 </head>
 <body>
 <header class="top"><div class="cells" aria-hidden="true"></div><div class="in">
-  <span class="brand">PLAN.<b>B</b> Playlist</span><span class="ep">EP.2 · v2.33</span>
+  <span class="brand">PLAN.<b>B</b> Playlist</span><span class="ep">EP.2 · v2.34</span>
   <span class="sub" id="appSub">จัดรายการสื่อออนไลน์</span>
   <nav class="apptabs" id="appTabs"><button data-app="A" class="on"><i class="dot"></i>A · จัดรายการ</button><button data-app="B"><i class="dot"></i>B · สร้างโฟลเดอร์</button><button data-app="C"><i class="dot"></i>C · เติมคะแนน</button><button data-app="D"><i class="dot"></i>D · คะแนนฟรี</button><button data-app="E"><i class="dot"></i>E · สร้างใบเปล่า</button></nav>
   <button type="button" class="npbtn" id="npBtn" title="ดูว่าเวอร์ชันนี้อัพเดทอะไรใหม่">📝 NotePatch <span class="npv" id="npVer"></span></button>
@@ -3625,8 +3625,9 @@ window.__freeDbg = { F, ckBlocks, packOfSheet, planWrites };
 
 
 // ===== v1.89 NotePatch (มุมขวาบน + เด้งตอนเปิดเว็บ) =====
-const APP_VER = '2.33';
+const APP_VER = '2.34';
 const PATCH_NOTES = [
+  { v: '2.34', tab: 'E', items: ['แก้: ชีท Analysis ไม่เปลี่ยนรายชื่อจอเมื่อแม่แบบมีหัวตารางไม่ได้อยู่แถว 1 (เช่นใบคุณโอปอ หัวตารางแถว 13) → ตอนนี้หาหัวตาราง "รายชื่อจอ" เอง แล้วเขียนรายชื่อจอของคนนั้นแทนทั้งหมด', 'ชื่อสื่อจอใน Analysis (เช่น Pic @ Plan B TV 80 RED) ใช้ข้อความเดิมของแม่แบบ สีตัวอักษร RED / BLUE ไม่หาย'] },
   { v: '2.33', tab: 'E', items: ['หัวข้อใหม่ E · สร้างใบเปล่า: ใส่ไฟล์รายชื่อจอ (แท็บชื่อคน เช่น "เอฟ 22") + ใบเปล่าแม่แบบ 1 ใบ → ได้ใบเช็ครูป .xlsm ของทุกคน', 'จัดจอลงชีทตาม New package (PBTV 40/80 Blue/Red · BKJ1 · BKJ2 A→_R / B→_B · LEDMETRO · CITY TV 25 · Show DC → Bravo_BKK · ไม่มี package → Spare) เติมรหัสจอ / Format / ชื่อจุด + ชีท Analysis ให้ · ชีทที่ไม่มีจอลบออก', 'ใบใหม่ไม่มีปุ่ม Add / Send (ใส่เพิ่มเองได้)'] },
   { v: '2.32', tab: 'D', items: ['กลุ่มเวอร์ชัน: Finnomena_V1/V2/V3_24Nov26 กับ Finnomena_New_V1/V2/V3_26Nov26 (และ Finnomena_V…_Revise_26Nov26) ทั้ง 15s / 30s — จอไหนมีรูปเรื่องใดเรื่องหนึ่งในกลุ่ม เรื่องอื่นในกลุ่มที่ยังว่างได้คะแนนฟรี (เลขวันสิ้นเดือน) ทั้งเก่า→ใหม่ และใหม่→เก่า', 'เพิ่ม/แก้กลุ่มเองได้: ติ๊ก "เติมกลุ่มเวอร์ชัน" แล้วกด "แก้กลุ่ม" (1 บรรทัด = 1 กลุ่ม ชื่อคั่นด้วย , ใช้ * แทนส่วนที่ต่างกันได้)'] },
   { v: '2.31', tab: 'D', items: ['คะแนนฟรีปลายเดือน: เดิมเติมเฉพาะหนังที่ขึ้นวันสุดท้ายของเดือน → ตอนนี้หนังที่อยู่ใต้แถบวันที่ 27 ถึงสิ้นเดือน และช่องคะแนนยังว่าง เติมเลขวันสิ้นเดือน (30/31) ให้ทุกแท็บ ทุกจอ', 'แก้วันเริ่มได้ในช่องข้าง "เติมหนังที่ขึ้นวันที่ … – สิ้นเดือน" (ค่าเริ่มต้น 27)'] },
@@ -3986,39 +3987,46 @@ const EGEN = (() => {
     const i0 = xml.indexOf('<sheetData'), i1 = xml.indexOf('</sheetData>');
     const sdOpen = /<sheetData[^>]*>/.exec(xml.slice(i0))[0];
     const rows = parseRows(xml.slice(i0 + sdOpen.length, i1));
-    const tpl = rows.find(x => x.r === 2); if (!tpl) return xml;
-    const foot = rows.find(x => x.r > 2 && x.cells.some(c => /คะแนนเฉลี่ย/.test(textOf(c, sst))));
+    // v2.34 หัวตารางไม่จำเป็นต้องอยู่แถว 1 (ใบโอปอ: หัวตารางแถว 13) → หาแถวที่มี "รายชื่อจอ" / "สื่อจอ"
+    const head = rows.find(x => x.cells.some(c => /^(รายชื่อจอ|สื่อจอ)$/.test(textOf(c, sst).trim())));
+    const hr = head ? head.r : 1, d0 = hr + 1;
+    const tpl = rows.find(x => x.r > hr && x.cells.some(c => /<f>/.test(c.inner))) || rows.find(x => x.r === d0); if (!tpl) return xml;
+    const foot = rows.find(x => x.r > hr && x.cells.some(c => /คะแนนเฉลี่ย/.test(textOf(c, sst))));
     const fr = foot ? foot.r : Math.max(...rows.map(x => x.r)) + 1;
     const role = c => { const t = textOf(c, sst).trim(); if (/<f>/.test(c.inner)) return 'f'; if (/^\d+$/.test(t) && !/t="s"/.test(c.attrs)) return 'i'; if (/^Pic\s*@|Spare|จอทดแทน/i.test(t)) return 'm'; if (/^online$/i.test(t)) return 'o'; if (t) return 'n'; return ''; };
     const roles = tpl.cells.map(role);
+    // ข้อความที่มีในแม่แบบอยู่แล้ว (เช่น "Pic @ Plan B TV 80 RED" ที่ RED เป็นสีแดง) → ใช้ shared string เดิม สีตัวอักษรไม่หาย
+    const sIdx = new Map(); sst.forEach((t, k) => { if (!sIdx.has(t.trim())) sIdx.set(t.trim(), k); });
+    const put = (x, text) => { const k = sIdx.get(String(text).trim()); if (k !== undefined) { x.attrs = x.attrs.replace(/\s+t="[^"]*"/, '') + ' t="s"'; x.inner = `<v>${k}</v>`; } else setText(x, text); };
     const out = [];
-    for (const rw of rows) if (rw.r < 2) out.push(rw);
+    for (const rw of rows) if (rw.r < d0) out.push(rw);
     list.forEach((it, i) => {
-      const r = 2 + i;
+      const r = d0 + i;
       out.push({ r, attrs: tpl.attrs.replace(/\br="\d+"/, `r="${r}"`), cells: tpl.cells.map((c, j) => {
         const x = { col: c.col, attrs: c.attrs, inner: '' };
         const ro = roles[j];
         if (ro === 'i') { x.attrs = x.attrs.replace(/\s+t="[^"]*"/, ''); x.inner = `<v>${i + 1}</v>`; }
-        else if (ro === 'm') setText(x, it.media);
-        else if (ro === 'o') setText(x, 'Online');
+        else if (ro === 'm') put(x, it.media);
+        else if (ro === 'o') put(x, 'Online');
         else if (ro === 'n') setText(x, it.name);
         else if (ro === 'f') { x.attrs = x.attrs.replace(/\s+t="[^"]*"/, ''); x.inner = `<f>${xesc(it.ref)}</f>`; }
         return x;
       }) });
     });
-    const shift = (2 + list.length) - fr;
+    const last = d0 + Math.max(1, list.length) - 1, shift = (d0 + list.length) - fr;
     for (const rw of rows) if (rw.r >= fr) {
       const r = rw.r + shift;
       out.push({ r, attrs: rw.attrs.replace(/\br="\d+"/, `r="${r}"`), cells: rw.cells.map(c => {
         const x = { col: c.col, attrs: c.attrs, inner: c.inner };
-        if (rw === foot && /<f>/.test(x.inner)) x.inner = x.inner.replace(/<f>([\s\S]*?)<\/f>/, (m, f) => '<f>' + f.replace(/([A-Z]+)2:([A-Z]+)\d+/, (q, c1, c2) => `${c1}2:${c2}${1 + Math.max(1, list.length)}`) + '</f>').replace(/<v>[\s\S]*?<\/v>/, '');
+        if (rw === foot && /<f>/.test(x.inner)) x.inner = x.inner.replace(/<f>([\s\S]*?)<\/f>/, (m, f) => '<f>' + f.replace(/([A-Z]+)\d+:([A-Z]+)\d+/, (q, c1, c2) => `${c1}${d0}:${c2}${last}`) + '</f>').replace(/<v>[\s\S]*?<\/v>/, '');
         return x;
       }) });
     }
     const body = out.map(rw => { const a = rw.attrs.replace(/\s+spans="[^"]*"/, ''); return rw.cells.length ? `<row${a}>${rw.cells.map(c => cellXml(c.col, rw.r, c.attrs, c.inner)).join('')}</row>` : `<row${a}/>`; }).join('');
-    let head = xml.slice(0, i0).replace(/<dimension\b[^>]*\/>/, ''), tail = xml.slice(i1 + '</sheetData>'.length);
-    tail = tail.replace(/<mergeCells[^>]*>[\s\S]*?<\/mergeCells>/, '').replace(/<conditionalFormatting\b[\s\S]*?<\/conditionalFormatting>/g, '');
-    return head + sdOpen + body + '</sheetData>' + tail;
+    let headX = xml.slice(0, i0).replace(/<dimension\b[^>]*\/>/, ''), tail = xml.slice(i1 + '</sheetData>'.length);
+    tail = tail.replace(/<mergeCells[^>]*>[\s\S]*?<\/mergeCells>/, m => { const keepM = (m.match(/<mergeCell ref="[^"]+"\/>/g) || []).filter(x => { const q = /(\d+)(?::[A-Z]+(\d+))?"/.exec(x); return q && +(q[2] || q[1]) < d0; }); return keepM.length ? `<mergeCells count="${keepM.length}">${keepM.join('')}</mergeCells>` : ''; })
+      .replace(/<conditionalFormatting\b[\s\S]*?<\/conditionalFormatting>/g, '');
+    return headX + sdOpen + body + '</sheetData>' + tail;
   }
 
   // ---------- แม่แบบ ----------
