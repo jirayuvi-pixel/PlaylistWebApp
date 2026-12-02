@@ -436,7 +436,7 @@ body[data-app="E"]{--accent:var(--tab-e)}
 </head>
 <body>
 <header class="top"><div class="cells" aria-hidden="true"></div><div class="in">
-  <span class="brand">PLAN.<b>B</b> Playlist</span><span class="ep">EP.2 · v2.44</span>
+  <span class="brand">PLAN.<b>B</b> Playlist</span><span class="ep">EP.2 · v2.46</span>
   <span class="sub" id="appSub">จัดรายการสื่อออนไลน์</span>
   <nav class="apptabs" id="appTabs"><button data-app="A" class="on"><i class="dot"></i>A · จัดรายการ</button><button data-app="B"><i class="dot"></i>B · สร้างโฟลเดอร์</button><button data-app="C"><i class="dot"></i>C · เติมคะแนน</button><button data-app="D"><i class="dot"></i>D · คะแนนฟรี</button><button data-app="E"><i class="dot"></i>E · สร้างใบเปล่า</button></nav>
   <button type="button" class="npbtn" id="npBtn" title="ดูว่าเวอร์ชันนี้อัพเดทอะไรใหม่">📝 NotePatch <span class="npv" id="npVer"></span></button>
@@ -3639,8 +3639,10 @@ window.__freeDbg = { F, ckBlocks, packOfSheet, planWrites };
 
 
 // ===== v1.89 NotePatch (มุมขวาบน + เด้งตอนเปิดเว็บ) =====
-const APP_VER = '2.44';
+const APP_VER = '2.46';
 const PATCH_NOTES = [
+  { v: '2.46', tab: 'E', items: ['หน้า Analysis: ช่อง score ที่แม่แบบผสาน 2 ช่อง (E:F ใบคุณเดฟ) → ใบที่สร้างผสานแบบเดียวกันทุกแถว (ไม่แยกเป็น 2 ช่องแล้ว) · แถวคะแนนเฉลี่ยก็ผสานตามแม่แบบ'] },
+  { v: '2.45', tab: 'E', items: ['New package "Nation" (เช่น DGT581 ใบคุณเดฟ) → ลงแท็บ Nation แยก (ต่อจาก Spare) แทนการลงชีท Spare · หน้า Analysis เป็น Pic @ Nation'] },
   { v: '2.44', tab: 'E', items: ['แม่แบบแบบใบคุณเดฟ (ไม่มีแถว None · หัวจอเริ่มแถว 10 · ข้อมูลเริ่มแถว 21 · รหัส BKJ1_34) ใช้ได้ถูก: หาแถว "ผลวิเคราะห์ข้อมูลงาน(%)" เอง แล้วเขียนรหัสจอ / Format / ชื่อจุดในแถวเดียวกับแม่แบบ · รหัส BKJ / METRO เขียนรูปแบบเดียวกับแม่แบบ', 'หน้า Analysis แบบหัวตาราง PACK · STATUS · NAME · score (ใบคุณเดฟ / ฮัส): ไม่ทับหัวตาราง · ช่อง PACK เขียนชื่อสื่อแบบในแม่แบบ (เช่น Plan B TV 80 Red, Bangkok Jams 2 B) · สูตร score ชี้แถว % ที่ถูก · คงแถวคะแนนเฉลี่ย'] },
   { v: '2.43', tab: 'E', items: ['แก้: ใบที่สร้างจากแม่แบบคุณโจ้ เปิดใน Excel แล้วขึ้น "We found a problem… Removed Records: Formula" (สูตรแบบ shared ในชีท BANGKOK_JAM1 ถูกคัดลอกซ้ำ) → แปลงเป็นสูตรธรรมดาก่อนคัดลอก'] },
   { v: '2.42', tab: 'A/E', items: ['แก้: แท็บ Dusit Central Park (ใบคุณออฟ) ที่ช่องรหัสจอเขียน "Dusit Central Park" ไม่ถูกจัดรายการ → ตอนนี้ใส่รายการจากแท็บ Dusit Central Park ในไฟล์ Show DC ให้', 'หน้า E: ใบเปล่าแท็บ Dusit เขียนหัวจอ "Dusit Central Park" แบบเดียวกับใบคุณออฟ'] },
@@ -3807,6 +3809,7 @@ const EGEN = (() => {
     P40R: { title: 'PBTV 40Red', label: 'PBTV 40 Red', media: 'Pic @ Plan B TV 40 RED', tag: '40R', block: true },
     P40B: { title: 'PBTV 40Blue', label: 'PBTV 40 Blue', media: 'Pic @ Plan B TV 40 BLUE', tag: '40B', block: true },
     SPARE: { title: 'Spare', label: 'Spare', media: 'จอทดแทน Spare', block: true },
+    NATION: { title: 'Nation', label: 'Nation', media: 'Pic @ Nation', block: true },   // v2.45 New package "Nation" (เช่น DGT581 ใบคุณเดฟ)
     BKJ1: { title: 'BANGKOK_JAM1', label: 'BANGKOK JAM', media: 'Pic @ Bangkok Jams 1' },
     BKJ2A: { title: 'BANGKOK_JAM2_R', label: 'BANGKOK JAM2_R', media: 'Pic @ Bangkok Jams 2' },
     BKJ2B: { title: 'BANGKOK_JAM2_B', label: 'BANGKOK JAM2_B', media: 'Pic @ Bangkok Jams 2' },
@@ -3818,7 +3821,7 @@ const EGEN = (() => {
     BASE: { title: 'BASE', label: 'BASE', media: 'Pic @ BASE' },
     DUSIT: { title: 'Dusit Central Park', label: 'Dusit Central Park', media: 'Pic @ Dusit Central Park' },
   };
-  const ORDER = ['P80R', 'P80B', 'P40R', 'P40B', 'SPARE', 'BKJ1', 'BKJ2A', 'BKJ2B', 'CITY', 'METRO', 'LA', 'BRAVO', 'SIG', 'BASE', 'DUSIT'];
+  const ORDER = ['P80R', 'P80B', 'P40R', 'P40B', 'SPARE', 'NATION', 'BKJ1', 'BKJ2A', 'BKJ2B', 'CITY', 'METRO', 'LA', 'BRAVO', 'SIG', 'BASE', 'DUSIT'];
   function kindOf(s) {
     const c = s.code.toUpperCase().replace(/\s+/g, ''), p = s.pkg.toUpperCase().replace(/\s+/g, '');
     let m;
@@ -3837,6 +3840,7 @@ const EGEN = (() => {
       const key = /prime\s*9/i.test(s.loc) || /^PR9$/i.test(s.fmt) ? 'The Prime 9' : dgt;
       return { kind: 'P' + m[1] + m[2][0], key, warn: /^DGT|^The Prime 9$/i.test(key) ? '' : 'รหัสจอไม่ใช่ DGT — หน้า A อาจไม่รู้จักจอนี้' };
     }
+    if (/^NATION/.test(p)) return { kind: 'NATION', key: dgt };
     if (/^DGT/.test(c)) {
       return { kind: 'SPARE', key: dgt, warn: /SPARE/.test(p) || /spare/i.test(s.note + ' ' + s.older) ? '' : (p ? 'New package "' + s.pkg + '"' : 'ไม่มี New package') + ' → ใส่ชีท Spare' };
     }
@@ -3847,6 +3851,7 @@ const EGEN = (() => {
     if (u === 'ANALYSIS') return 'ANALYSIS';
     let m = /PBTV_?(40|80)(BLUE|RED)/.exec(u); if (m) return 'P' + m[1] + m[2][0];
     if (/SPARE/.test(u)) return 'SPARE';
+    if (/^NATION/.test(u)) return 'NATION';
     if (/JAM2.*B$/.test(u)) return 'BKJ2B';
     if (/JAM2/.test(u)) return 'BKJ2A';
     if (/JAM/.test(u)) return 'BKJ1';
@@ -4103,7 +4108,16 @@ const EGEN = (() => {
     }
     const body = out.map(rw => { const a = rw.attrs.replace(/\s+spans="[^"]*"/, ''); return rw.cells.length ? `<row${a}>${rw.cells.map(c => cellXml(c.col, rw.r, c.attrs, c.inner)).join('')}</row>` : `<row${a}/>`; }).join('');
     let headX = xml.slice(0, i0).replace(/<dimension\b[^>]*\/>/, ''), tail = xml.slice(i1 + '</sheetData>'.length);
-    tail = tail.replace(/<mergeCells[^>]*>[\s\S]*?<\/mergeCells>/, m => { const keepM = (m.match(/<mergeCell ref="[^"]+"\/>/g) || []).filter(x => { const q = /(\d+)(?::[A-Z]+(\d+))?"/.exec(x); return q && +(q[2] || q[1]) < d0; }); return keepM.length ? `<mergeCells count="${keepM.length}">${keepM.join('')}</mergeCells>` : ''; })
+    // v2.46 ช่องผสานของแถวรายชื่อ (เช่น score ผสาน E:F ใบคุณเดฟ) → ผสานแบบเดียวกันทุกแถวใหม่ · แถวคะแนนเฉลี่ยเลื่อนตาม
+    tail = tail.replace(/<mergeCells[^>]*>[\s\S]*?<\/mergeCells>/, m => {
+      const all = (m.match(/<mergeCell ref="[^"]+"\/>/g) || []).map(x => /ref="([A-Z]+)(\d+)(?::([A-Z]+)(\d+))?"/.exec(x)).filter(Boolean).map(q => ({ c1: q[1], r1: +q[2], c2: q[3] || q[1], r2: +(q[4] || q[2]) }));
+      const out = [];
+      for (const g of all) if (g.r2 < d0) out.push(`${g.c1}${g.r1}:${g.c2}${g.r2}`);
+      for (const g of all.filter(g => g.r1 === tpl.r && g.r2 === tpl.r)) list.forEach((it, i) => out.push(`${g.c1}${d0 + i}:${g.c2}${d0 + i}`));
+      for (const g of all) if (g.r1 >= fr) out.push(`${g.c1}${g.r1 + shift}:${g.c2}${g.r2 + shift}`);
+      const u = [...new Set(out)].filter(r => !/^([A-Z]+)(\d+):\1\2$/.test(r));
+      return u.length ? `<mergeCells count="${u.length}">${u.map(r => `<mergeCell ref="${r}"/>`).join('')}</mergeCells>` : '';
+    })
       .replace(/<conditionalFormatting\b[\s\S]*?<\/conditionalFormatting>/g, '');
     return headX + sdOpen + body + '</sheetData>' + tail;
   }
@@ -4161,7 +4175,7 @@ const EGEN = (() => {
     }
     return Object.assign({}, s, { kind, key: hit.code || s.key, loc: KINDS[kind].custom ? (hit.loc || s.loc) : (s.loc || hit.loc), fmt: hit.fmt ? hit.fmt.replace(/^\((.*)\)$/, '$1') : s.fmt, warn: '', ref: `จากใบเก่า ${hit.file} › ${hit.sheet}` + (hit.code ? ' · ' + hit.code : '') });
   }
-  const KIND_FALLBACK = { SPARE: ['P80R', 'P80B', 'P40R', 'P40B'], P80R: ['P80B', 'P40R', 'P40B', 'SPARE'], P80B: ['P80R', 'P40B', 'P40R', 'SPARE'], P40R: ['P40B', 'P80R', 'P80B', 'SPARE'], P40B: ['P40R', 'P80B', 'P80R', 'SPARE'],
+  const KIND_FALLBACK = { SPARE: ['P80R', 'P80B', 'P40R', 'P40B'], NATION: ['SPARE', 'P80R', 'P80B', 'P40R', 'P40B'], P80R: ['P80B', 'P40R', 'P40B', 'SPARE'], P80B: ['P80R', 'P40B', 'P40R', 'SPARE'], P40R: ['P40B', 'P80R', 'P80B', 'SPARE'], P40B: ['P40R', 'P80B', 'P80R', 'SPARE'],
     BKJ2A: ['BKJ2B', 'BKJ1'], BKJ2B: ['BKJ2A', 'BKJ1'], BKJ1: ['BKJ2A', 'BKJ2B'], CITY: ['BKJ1', 'BKJ2A'], METRO: ['BKJ1', 'BKJ2A'], LA: ['BKJ1', 'CITY'], BRAVO: ['BKJ1', 'CITY'], SIG: ['BKJ1', 'CITY'], BASE: ['BKJ1', 'CITY'], DUSIT: ['BKJ1', 'CITY'] };
 
   // ---------- สร้างใบของ 1 คน ----------
@@ -4251,7 +4265,7 @@ const EGEN = (() => {
       const f = zip.file(o.path); if (f) zip.file(o.path, (await f.async('string')).replace(/<sheetData>[\s\S]*?<\/sheetData>|<sheetData\/>/, '<sheetData/>').replace(/<dimension\b[^>]*\/>/, '').replace(/<mergeCells[^>]*>[\s\S]*?<\/mergeCells>/, ''));
     }
     // v2.35 ลำดับแท็บ: Analysis · PBTV40 BLUE · PBTV40 RED · PBTV80 BLUE · PBTV80 RED · Spare · BKJ1 · BKJ2_R · BKJ2_B · CITY · LEDMETRO · … · xxx
-    const TAB_ORDER = ['P40B', 'P40R', 'P80B', 'P80R', 'SPARE', 'BKJ1', 'BKJ2A', 'BKJ2B', 'CITY', 'METRO', 'LA', 'BRAVO', 'SIG', 'BASE', 'DUSIT'];
+    const TAB_ORDER = ['P40B', 'P40R', 'P80B', 'P80R', 'SPARE', 'NATION', 'BKJ1', 'BKJ2A', 'BKJ2B', 'CITY', 'METRO', 'LA', 'BRAVO', 'SIG', 'BASE', 'DUSIT'];
     const tIdx = k => { const i = TAB_ORDER.indexOf(k); return i < 0 ? 99 : i; };
     keep.sort((a, b) => tIdx(a.kind) - tIdx(b.kind));
     const finalTags = [...(ana ? [ana.tag] : []), ...keep.map(k => k.tag), ...others.map(s => s.tag)];
