@@ -436,7 +436,7 @@ body[data-app="E"]{--accent:var(--tab-e)}
 </head>
 <body>
 <header class="top"><div class="cells" aria-hidden="true"></div><div class="in">
-  <span class="brand">PLAN.<b>B</b> Playlist</span><span class="ep">EP.2 · v2.39</span>
+  <span class="brand">PLAN.<b>B</b> Playlist</span><span class="ep">EP.2 · v2.41</span>
   <span class="sub" id="appSub">จัดรายการสื่อออนไลน์</span>
   <nav class="apptabs" id="appTabs"><button data-app="A" class="on"><i class="dot"></i>A · จัดรายการ</button><button data-app="B"><i class="dot"></i>B · สร้างโฟลเดอร์</button><button data-app="C"><i class="dot"></i>C · เติมคะแนน</button><button data-app="D"><i class="dot"></i>D · คะแนนฟรี</button><button data-app="E"><i class="dot"></i>E · สร้างใบเปล่า</button></nav>
   <button type="button" class="npbtn" id="npBtn" title="ดูว่าเวอร์ชันนี้อัพเดทอะไรใหม่">📝 NotePatch <span class="npv" id="npVer"></span></button>
@@ -3633,8 +3633,10 @@ window.__freeDbg = { F, ckBlocks, packOfSheet, planWrites };
 
 
 // ===== v1.89 NotePatch (มุมขวาบน + เด้งตอนเปิดเว็บ) =====
-const APP_VER = '2.39';
+const APP_VER = '2.41';
 const PATCH_NOTES = [
+  { v: '2.41', tab: 'E', items: ['จำใบเปล่าแม่แบบ (ขั้นที่ 2) และใบเช็คเก่า (ขั้นที่ 3) ไว้ในเบราว์เซอร์ของเครื่องนี้ — เปิดเว็บครั้งหน้าอยู่ครบ ไม่ต้องใส่ใหม่ (ขึ้นคำว่า "จำไว้") · กด ✕ เพื่อลืมใบนั้น · ใส่ไฟล์ชื่อเดิมซ้ำ = แทนที่ใบเก่า'] },
+  { v: '2.40', tab: 'E', items: ['ชีท BANGKOK_JAM2_R: ป้าย "BANGKOK JAM2_A" ในแม่แบบ → เปลี่ยนเป็น "BANGKOK JAM2_R" ให้ (สีตัวอักษรเหมือนเดิม) · หน้า Analysis เขียน BKJ2_xx @ … (R)'] },
   { v: '2.39', tab: 'E', items: ['ขั้นที่ 3 (ไม่ใส่ก็ได้): ใส่ใบเช็คเก่าไว้เทียบ — จอที่ไม่รู้ว่าลงชีทไหน / รหัสไม่ใช่ DGT (เช่น Rama9 Connect, EastinMakkasan) หาในใบเก่าด้วยรหัสจอหรือชื่อจุด แล้วลงชีทเดียวกับในใบเก่า ใช้รหัสจอแบบที่เขียนในใบเก่า (ขึ้นเป็นสีเขียวในการ์ด)', 'ชีทที่ไม่มีในแม่แบบ (เช่นชีทของ Rama9) สร้างจากชีทแบบเดียวกัน ตั้งชื่อตามใบเก่า'] },
   { v: '2.38', tab: 'E', items: ['BANGKOKJAM2: New package "R" → BANGKOK_JAM2_R (ไม่เตือนแล้ว) · "B" → _B · "A" แบบเดิมยังได้ (= R)', 'จอ DGT ที่หมายเหตุ / Older Package เป็น Spare → ลงชีท Spare โดยไม่เตือน'] },
   { v: '2.37', tab: 'E', items: ['เรียงจอในแต่ละชีทจากเลขน้อยไปมาก เช่น PBTV40 RED: DGT124 · DGT126 · DGT133 · DGT192 · DGT239-A · DGT-A1012 (DGT ธรรมดาก่อน แล้ว DGT-A) · BKJ / LEDMETRO / CITY ก็เรียงตามเลข · หน้า Analysis เรียงตามด้วย'] },
@@ -3910,7 +3912,7 @@ const EGEN = (() => {
   const parseSst = xml => (xml.match(/<si>[\s\S]*?<\/si>/g) || []).map(si => unx((si.match(/<t[^>]*>([\s\S]*?)<\/t>/g) || []).map(t => t.replace(/<[^>]+>/g, '')).join('')));
 
   // ---------- สร้างชีทจอ (คัดลอกจอแรกของแม่แบบ N ครั้ง) ----------
-  function rebuildSheet(xml, sst, kind, heads, label) {
+  function rebuildSheet(xml, sst, kind, heads, label, sstRaw) {
     const i0 = xml.indexOf('<sheetData'), i1 = xml.indexOf('</sheetData>');
     const sdOpen = /<sheetData[^>]*>/.exec(xml.slice(i0))[0];
     const rows = parseRows(xml.slice(i0 + sdOpen.length, i1));
@@ -3958,6 +3960,11 @@ const EGEN = (() => {
         if (want.has(key)) { setText(x, want.get(key)); want.delete(key); }
         if (rw.r === 11 && isBlock && k >= 0 && nc === nameCol + k * stride && (heads[k].label || label)) setText(x, heads[k].label || label);
         else if (label && rw.r === 11 && !isBlock && nc === nameCol) setText(x, label);
+        else if (kind === 'BKJ2A' && rw.r === 11 && nc === nameCol && /_\s*A\s*$/.test(textOf(x, sst))) {   // v2.40 ป้าย "BANGKOK JAM2_A" → "_R" (คงสีตัวอักษร)
+          const v = /\bt="s"/.test(x.attrs) && /<v>(\d+)<\/v>/.exec(x.inner), raw = v && sstRaw ? sstRaw[+v[1]] : null;
+          if (raw) { x.attrs = x.attrs.replace(/\s+t="[^"]*"/, '') + ' t="inlineStr"'; x.inner = '<is>' + raw.replace(/A(\s*)<\/t>(?![\s\S]*<\/t>)/, 'R$1</t>') + '</is>'; }
+          else setText(x, textOf(x, sst).replace(/A\s*$/, 'R'));
+        }
         cells.push(x);
       }
       for (const [key, t] of want) { const [r, col] = key.split('|').map(Number); if (r === rw.r && t) { const x = { col, attrs: ` r="A1"`, inner: '' }; setText(x, t); cells.push(x); want.delete(key); } }
@@ -4059,7 +4066,8 @@ const EGEN = (() => {
     const sstF = zip.file('xl/sharedStrings.xml'); const sst = sstF ? parseSst(await sstF.async('string')) : [];
     const relMap = {}; for (const m of rels.matchAll(/<Relationship\b[^>]*>/g)) { const id = /Id="([^"]+)"/.exec(m[0])[1], t = /Target="([^"]+)"/.exec(m[0])[1]; relMap[id] = t.replace(/^\/?(xl\/)?/, ''); }
     const sheets = [...wb.matchAll(/<sheet\b[^>]*\/>/g)].map(m => { const tag = m[0]; const name = unx(/name="([^"]*)"/.exec(tag)[1]), rid = /r:id="([^"]+)"/.exec(tag)[1]; return { tag, name, rid, path: 'xl/' + relMap[rid], kind: sheetKind(name) }; });
-    return { buf, sst, sheets };
+    const sstRaw = sstF ? ((await sstF.async('string')).match(/<si>[\s\S]*?<\/si>/g) || []).map(x => x.slice(4, -5).replace(/<rPh\b[\s\S]*?<\/rPh>|<phoneticPr\b[^>]*\/>/g, '')) : [];
+    return { buf, sst, sstRaw, sheets };
   }
   // ---------- v2.39 ใบเช็คเก่า (ใช้เทียบ) ----------
   // อ่านหัวจอของใบเก่า: ชีทไหน · รหัสจอ (แถว 11–13) · ชื่อจุด (แถว 14) · จอละ 3 คอลัมน์ หรือหลายคอลัมน์
@@ -4152,7 +4160,7 @@ const EGEN = (() => {
       const heads = list.map(headOf);
       const label = clone ? KINDS[kind].label : null;
       const xml0 = await zip.file(src.path).async('string');
-      let { xml, scoreCols } = rebuildSheet(xml0, sst, kind, heads, label);
+      let { xml, scoreCols } = rebuildSheet(xml0, sst, kind, heads, label, tplInfo.sstRaw);
       let path = src.path, name = src.name, tag = src.tag;
       if (clone || made.includes(src)) {
         path = `xl/worksheets/sheet${nextSheet++}.xml`; name = KINDS[kind].title;
@@ -4222,6 +4230,19 @@ if (typeof window !== 'undefined') window.EGEN = EGEN;
 /* ----- E · หน้าจอ ----- */
 (() => {
   const E = { people: [], tpls: [], refs: [], refFiles: [], masterName: '', off: new Set(), busy: false };
+  // v2.41 จำใบแม่แบบ / ใบเช็คเก่าไว้ในเบราว์เซอร์ (ครั้งหน้าไม่ต้องใส่ใหม่)
+  const KT = 'ep2-e-tpls', KR = 'ep2-e-refs';
+  const saveTpls = () => { try { KV.put(KT, E.tpls.map(t => ({ name: t.name, buf: t.buf, at: t.at || Date.now() }))); } catch (e) { } };
+  const saveRefs = () => { try { KV.put(KR, { refs: E.refs, files: E.refFiles.map(f => ({ name: f.name, n: f.n })) }); } catch (e) { } };
+  (async () => {
+    try {
+      const ts = await KV.get(KT);
+      if (ts && ts.length) { for (const t of ts) { try { E.tpls.push({ name: t.name, buf: t.buf, at: t.at, saved: true, info: await EGEN.loadTemplate(t.buf.slice(0)) }); } catch (e) { } } }
+      const rf = await KV.get(KR);
+      if (rf && rf.files) { E.refs = rf.refs || []; E.refFiles = rf.files.map(f => Object.assign({}, f, { saved: true })); }
+      if ((ts && ts.length) || (rf && rf.files && rf.files.length)) render();
+    } catch (e) { }
+  })();
   const withRefs = p => Object.assign({}, p, { screens: p.screens.map(s => EGEN.resolveByRef(s, E.refs)) });
   // v2.36 ใส่ใบเปล่าได้หลายใบ → แต่ละคนใช้แม่แบบที่เหมาะที่สุด: ใบของคนนั้นเอง (ชื่อไฟล์ตรง) ก่อน ไม่งั้นใบที่มีชีทตรงกับจอของคนนั้นมากที่สุด
   const kindsOf = p => [...new Set(withRefs(p).screens.map(s => s.kind).filter(Boolean))];
@@ -4239,10 +4260,10 @@ if (typeof window !== 'undefined') window.EGEN = EGEN;
   const fileName = p => 'คุณ' + p.name.replace(/[\\/:*?"<>|]/g, '').trim() + '.xlsm';
   function render() {
     $('eMaster').innerHTML = E.masterName ? `<span class="chip">${esc2(E.masterName)} <span class="n">${E.people.length} คน · ${E.people.reduce((a, p) => a + p.screens.length, 0)} จอ</span><span class="rmck" id="eRmMaster" title="เอาไฟล์รายชื่อจอออก">✕</span></span>` : '';
-    $('eTpl').innerHTML = E.tpls.map((t, i) => `<span class="chip" title="${esc2(t.info.sheets.map(s => s.name).join(' · '))}">${esc2(t.name)} <span class="n">${t.info.sheets.length} ชีท</span><span class="rmck" data-rmt="${i}" title="เอาใบแม่แบบนี้ออก">✕</span></span>`).join('') + (E.tpls.length ? `<div class="note" style="margin-top:6px">ใส่ได้หลายใบ · แต่ละคนใช้ใบของตัวเองก่อน (ชื่อไฟล์ตรงกัน) ไม่งั้นใช้ใบที่มีชีทตรงกับจอมากที่สุด</div>` : '');
+    $('eTpl').innerHTML = E.tpls.map((t, i) => `<span class="chip" title="${esc2(t.info.sheets.map(s => s.name).join(' · '))}">${esc2(t.name)} <span class="n">${t.info.sheets.length} ชีท${t.saved ? ' · จำไว้' : ''}</span><span class="rmck" data-rmt="${i}" title="เอาใบแม่แบบนี้ออก">✕</span></span>`).join('') + (E.tpls.length ? `<div class="note" style="margin-top:6px">ใส่ได้หลายใบ · แต่ละคนใช้ใบของตัวเองก่อน (ชื่อไฟล์ตรงกัน) ไม่งั้นใช้ใบที่มีชีทตรงกับจอมากที่สุด · ระบบจำใบแม่แบบไว้ในเครื่องนี้ ครั้งหน้าไม่ต้องใส่ใหม่ (กด ✕ เพื่อลืม)</div>` : '');
 
-    $('eRef').innerHTML = E.refFiles.map((f, i) => `<span class="chip">${esc2(f.name)} <span class="n">${f.n} จอ</span><span class="rmck" data-rmr="${i}" title="เอาใบนี้ออก">✕</span></span>`).join('');
-    $('eRef').querySelectorAll('[data-rmr]').forEach(x => x.onclick = () => { const f = E.refFiles.splice(+x.dataset.rmr, 1)[0]; E.refs = E.refs.filter(r => r.file !== f.name); render(); });
+    $('eRef').innerHTML = E.refFiles.map((f, i) => `<span class="chip">${esc2(f.name)} <span class="n">${f.n} จอ${f.saved ? ' · จำไว้' : ''}</span><span class="rmck" data-rmr="${i}" title="เอาใบนี้ออก">✕</span></span>`).join('');
+    $('eRef').querySelectorAll('[data-rmr]').forEach(x => x.onclick = () => { const f = E.refFiles.splice(+x.dataset.rmr, 1)[0]; E.refs = E.refs.filter(r => r.file !== f.name); saveRefs(); render(); });
     const has = E.people.length && E.tpls.length;
     $('ePlan').innerHTML = !E.people.length ? '<div class="empty">ใส่ไฟล์รายชื่อจอ (ขั้นที่ 1) — แท็บชื่อคน เช่น "เอฟ 22" "โจ้ 22"</div>'
       : `<div class="ebar"><button type="button" class="refresh" id="eAll">เลือกทุกคน</button><button type="button" class="refresh" id="eNone">ไม่เลือกเลย</button><span class="note">จอในแท็บชื่อไหน ลงใบคนนั้น · ชื่อไฟล์ = คุณ + ชื่อแท็บ</span></div>
@@ -4261,14 +4282,14 @@ if (typeof window !== 'undefined') window.EGEN = EGEN;
     $('ePlan').querySelectorAll('input[data-i]').forEach(x => x.addEventListener('change', () => { const i = +x.dataset.i; if (x.checked) E.off.delete(i); else E.off.add(i); render(); }));
     const rm1 = $('eRmMaster'), rm2 = $('eRmTpl');
     if (rm1) rm1.onclick = () => { E.people = []; E.masterName = ''; E.off.clear(); $('eMsg').innerHTML = ''; render(); };
-    $('eTpl').querySelectorAll('[data-rmt]').forEach(x => x.onclick = () => { E.tpls.splice(+x.dataset.rmt, 1); $('eMsg').innerHTML = ''; render(); });
+    $('eTpl').querySelectorAll('[data-rmt]').forEach(x => x.onclick = () => { E.tpls.splice(+x.dataset.rmt, 1); saveTpls(); $('eMsg').innerHTML = ''; render(); });
     const a = $('eAll'), z = $('eNone');
     if (a) a.onclick = () => { E.off.clear(); render(); };
     if (z) z.onclick = () => { E.people.forEach((p, i) => E.off.add(i)); render(); };
   }
   async function addRefs(files) {
     for (const f of files) { if (/^~\$/.test(f.name) || !/\.xls[xm]$/i.test(f.name)) continue;
-      try { const rs = await EGEN.readRef(await f.arrayBuffer(), f.name); E.refs = E.refs.filter(r => r.file !== f.name).concat(rs); E.refFiles = E.refFiles.filter(x => x.name !== f.name); E.refFiles.push({ name: f.name, n: rs.length }); }
+      try { const rs = await EGEN.readRef(await f.arrayBuffer(), f.name); E.refs = E.refs.filter(r => r.file !== f.name).concat(rs); E.refFiles = E.refFiles.filter(x => x.name !== f.name); E.refFiles.push({ name: f.name, n: rs.length }); saveRefs(); }
       catch (e) { $('eMsg').innerHTML = `<div class="err">อ่าน ${esc2(f.name)} ไม่ได้: ${esc2(e.message)}</div>`; } }
     render();
   }
@@ -4277,7 +4298,7 @@ if (typeof window !== 'undefined') window.EGEN = EGEN;
       if (/^~\$/.test(f.name)) continue;
       try {
         const buf = await f.arrayBuffer();
-        if (/\.xlsm$/i.test(f.name)) { const info = await EGEN.loadTemplate(buf); E.tpls = E.tpls.filter(t => t.name !== f.name); E.tpls.push({ name: f.name, info }); }
+        if (/\.xlsm$/i.test(f.name)) { const info = await EGEN.loadTemplate(buf.slice(0)); E.tpls = E.tpls.filter(t => t.name !== f.name); E.tpls.push({ name: f.name, info, buf, at: Date.now() }); saveTpls(); }
         else if (/\.xlsx$/i.test(f.name)) { const ppl = await EGEN.readMaster(buf, f.name); if (!ppl.length) throw new Error('ไม่พบแท็บชื่อคน (เช่น "เอฟ 22") ที่มีหัวตาราง Code / Location / New package'); E.people = ppl; E.masterName = f.name; E.off.clear(); }
         $('eMsg').innerHTML = '';
       } catch (e) { $('eMsg').innerHTML = `<div class="err">อ่าน ${esc2(f.name)} ไม่ได้: ${esc2(e.message)}</div>`; }
